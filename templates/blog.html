@@ -12,42 +12,11 @@
 
 <body>
 
-    <!-- Navbar -->
-    <nav id="navbar">
-        <div class="container-add bb2sw">
-            <div id="logo">
-                <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="">
-                <h2>Venture Up</h2>
-            </div>
-            <div class="menu-bar">
-                <ul class="nav-ul">
-                    <li class="nav-item active"><a class="primary-a" href="./index.html">Home</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="primary-a" href="/">Blog</a>
-                        <div class="sub-menu-1">
-                            <ul>
-                                <li><a href="./Blog-form.html" target="_blank">Create BLog</a></li>
-                                <li><a href="./Blog-Page.html" target="_blank">Blogs</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item"><a class="primary-a" href="./index.html#About">About</a></li>
-                    <li class="nav-item"><a class="primary-a fixed" href="./index.html#Contact">Contact</a></li>
-                </ul>
-            </div>
-            <ul class="notification-section">
-                <li><a href="./Notification.html" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="" class="Bell-icon"></a></li>
-            </ul>
-            <div class="login">
-                <a href="" id="Log-in">Log In</a>
-                <button class="Register">Register</button>
-            </div>
-        </div>
-    </nav>
+{% include '_navbar.html' %}
 
     <section id="Blog-Page">
         <div class="Blog-ci">
-            <img src="{{ url_for('static', filename='Logo - blog-page.png') }}" alt="" class="Logo-Blog-Page">
+            <img src="{{ url_for('static', filename='img/Logo - blog-page.png') }}" alt="" class="Logo-Blog-Page">
             <input type="text" class="Search-Box" placeholder="Search...">
         </div>
         <hr class="hr-w">
@@ -61,8 +30,8 @@
                 <hr class="hr-w-blog">
             </div>
             <div class="Blog-Socials">
-                <img src="{{ url_for('static', filename='fb.webp') }}fb.webp" alt="" class="img-w invert">
-                <img src="{{ url_for('static', filename='ln.webp') }}" alt="" class="img-w invert">
+                <img src="{{ url_for('static', filename='img/fb.webp') }}" alt="" class="img-w invert">
+                <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="" class="img-w invert">
                 <hr class="hr-w-blog">
                 <span class="views vc">0 views</span>
                 <span class="comments vc">0 comments</span>
@@ -80,7 +49,7 @@
                 <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
                     <div class="col">
                         <div class="card shadow-sm">
-                            <img src="https://source.unsplash.com/user/erondu/1600x900/?space" alt="">
+                            <img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt="">
                             <div class="card-body">
                                 <p class="card-text">This is a wider card with supporting text below as a natural
                                     lead-in to additional content. This content is a little bit longer.</p>
@@ -95,7 +64,7 @@
                     </div>
                     <div class="col">
                         <div class="card shadow-sm">
-                            <img src="https://source.unsplash.com/user/erondu/1600x900/?roads" alt="">
+                            <img src="{{ url_for('static', filename='img/About-2.jpg') }}" alt="">
                             <div class="card-body">
                                 <p class="card-text">This is a wider card with supporting text below as a natural
                                     lead-in to additional content. This content is a little bit longer.</p>
@@ -110,7 +79,7 @@
                     </div>
                     <div class="col">
                         <div class="card shadow-sm">
-                            <img src="https://source.unsplash.com/user/erondu/1600x900/?money" alt="">
+                            <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="">
                             <div class="card-body">
                                 <p class="card-text">This is a wider card with supporting text below as a natural
                                     lead-in to additional content. This content is a little bit longer.</p>
@@ -126,7 +95,7 @@
 
                     <div class="col">
                         <div class="card shadow-sm">
-                            <img src="https://source.unsplash.com/user/erondu/1600x900/?random" alt="">
+                            <img src="{{ url_for('static', filename='img/background-blog.jpg') }}" alt="">
                             <div class="card-body">
                                 <p class="card-text">This is a wider card with supporting text below as a natural
                                     lead-in to additional content. This content is a little bit longer.</p>
@@ -141,7 +110,7 @@
                     </div>
                     <div class="col">
                         <div class="card shadow-sm">
-                            <img src="https://source.unsplash.com/user/erondu/1600x900/?nature" alt="">
+                            <img src="{{ url_for('static', filename='img/About2.jpg') }}" alt="">
                             <div class="card-body">
                                 <p class="card-text">This is a wider card with supporting text below as a natural
                                     lead-in to additional content. This content is a little bit longer.</p>
@@ -156,7 +125,7 @@
                     </div>
                     <div class="col">
                         <div class="card shadow-sm">
-                            <img src="https://source.unsplash.com/user/erondu/1600x900/?crypto" alt="">
+                            <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="">
                             <div class="card-body">
                                 <p class="card-text">This is a wider card with supporting text below as a natural
                                     lead-in to additional content. This content is a little bit longer.</p>

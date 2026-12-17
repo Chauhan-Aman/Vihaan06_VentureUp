@@ -12,43 +12,15 @@
 
 <body>
 
-    <!-- Navbar -->
-    <nav id="navbar">
-        <div class="container-add bb2sw">
-            <div id="logo">
-                <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="">
-                <h2>Venture Up</h2>
-            </div>
-            <div class="menu-bar">
-                <ul class="nav-ul">
-                    <li class="nav-item active"><a class="primary-a" href="/">Home</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="primary-a" href="/">Blog</a>
-                        <div class="sub-menu-1">
-                            <ul>
-                                <li><a href="{{ url_for('startup.add_blog') }}" target="_blank">Create BLog</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item"><a class="primary-a" href="/">About</a></li>
-                    <li class="nav-item"><a class="primary-a fixed" href="/">Contact</a></li>
-                </ul>
-            </div>
-            <ul class="notification-section">
-                <li><a href="./Notification.html" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="" class="Bell-icon"></a></li>
-            </ul>
-            <div class="login">
-                <a href="/auth/login" id="Log-in">Log In</a>
-                <a href="/auth/signup"><button class="Register">Register</button></a>
-            </div>
-        </div>
-    </nav>
+    {% include '_navbar.html' %}
 
     <section id="Profile" class="text-black">
         <h5 class="Profile-h text-white">Company Feeds</h5>
         <div class="Profile-container-feeds-sec">
-            <img class="Profile-pic" src="{{ url_for('static', filename='img/profile.jpg') }}" alt="">
-            <h2 class="Profile-Name">John Wick</h2>
+            <img class="Profile-pic"
+                src="{{ profile_user['pfp'] if profile_user and profile_user.get('pfp') else url_for('static', filename='img/profile.jpg') }}"
+                alt="">
+            <h2 class="Profile-Name">{{ profile_user['name'] if profile_user else 'John Wick' }}</h2>
             <p class="Profile-About">
                 Founded in August of 2008 and based in San Francisco, California, Airbnb is a trusted community
                 marketplace for people to list, discover, and book unique accommodations around the world — online or
@@ -103,10 +75,13 @@
                 <div class="Profile-Feeds-content text-white">
                     <h2>Artificial Intelligence in Healthcare.</h2>
                     <p>
-                        The healthcare industry is being transformed by the power of artificial intelligence (AI), which is
-                        enabling better diagnostics, more personalized treatment plans, and more efficient drug discovery
+                        The healthcare industry is being transformed by the power of artificial intelligence (AI), which
+                        is
+                        enabling better diagnostics, more personalized treatment plans, and more efficient drug
+                        discovery
                         processes. From precision medicine to telemedicine, AI is driving innovation that is improving
-                        patient outcomes and enhancing the quality of care. In this blog post, we will explore some of the
+                        patient outcomes and enhancing the quality of care. In this blog post, we will explore some of
+                        the
                         latest developments in AI and how they are redefining the future of healthcare.
                     </p>
                 </div>
@@ -119,11 +94,13 @@
                 <span class="Profile-Company-Name">Airbnb</span>
             </div>
             <div class="Profile-Company-Names">
-                <img src="https://logos-world.net/wp-content/uploads/2020/09/SpaceX-Logo.png" alt="" class="Profile-Work-Logo">
+                <img src="https://logos-world.net/wp-content/uploads/2020/09/SpaceX-Logo.png" alt=""
+                    class="Profile-Work-Logo">
                 <span class="Profile-Company-Name">Spacex</span>
             </div>
             <div class="Profile-Company-Names">
-                <img src="https://e7.pngegg.com/pngimages/926/415/png-clipart-tesla-logo-tesla-icon-electric-vehicles.png" alt="" class="Profile-Work-Logo">
+                <img src="https://e7.pngegg.com/pngimages/926/415/png-clipart-tesla-logo-tesla-icon-electric-vehicles.png"
+                    alt="" class="Profile-Work-Logo">
                 <span class="Profile-Company-Name">Tesla</span>
             </div>
             <div class="Profile-Company-Names">

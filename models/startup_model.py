@@ -5,74 +5,66 @@ blog_collection = startup_dbs['blogs']
 
 
 def register_startup(startup_data):
-    # register startup
+    """Insert a startup document."""
     try:
         startup_collection.insert_one(startup_data)
+        return True
     except Exception as e:
         print(f"Error/register_startup: {e}")
+        return False
 
 
 def get_startup(name=False, founder=False):
+    """Fetch a single startup by _id or founder username."""
     if name:
         try:
-            startup_data = startup_collection.find_one(
-                {"_id": name}
-            )
-
-            return startup_data
+            return startup_collection.find_one({"_id": name})
         except Exception as e:
             print(f"Error/get_startup/name: {e}")
-            return False
-    
+            return None
+
     if founder:
         try:
-            startup_data = startup_collection.find_one(
-                {"founder": founder}
-            )
-
-            return startup_data
+            return startup_collection.find_one({"founder": founder})
         except Exception as e:
             print(f"Error/get_startup/founder: {e}")
-            return False
+            return None
+
+    return None
 
 
 def get_blogs(company_id):
-    # return blogs written by a startup
+    """Return blogs written by a startup."""
     try:
-        blogs = blog_collection.find(
-            {"company": company_id}
-        )
-
-        return blogs
+        return list(blog_collection.find({"company": company_id}))
     except Exception as e:
         print(f"Error/get_blogs: {e}")
-        return False
+        return []
 
 
 def add_blog(blog_data):
-    # add a blog
+    """Insert a startup blog post."""
     try:
         blog_collection.insert_one(blog_data)
+        return True
     except Exception as e:
         print(f"Error/add_blog: {e}")
+        return False
 
 
 def get_blog(blogid):
+    """Fetch a single blog post by _id."""
     try:
-        blog_data = blog_collection.find_one(
-            {"_id": blogid}
-        )
-
-        return blog_data
+        return blog_collection.find_one({"_id": blogid})
     except Exception as e:
         print(f"Error/get_blog: {e}")
-        return False
+        return None
 
 
 def get_startups():
+    """Return all registered startups."""
     try:
-        data = startup_collection.find({})
-        return data
+        return list(startup_collection.find({}))
     except Exception as e:
-        print(f"Error/get_startup: {e}")
-        return False
+        print(f"Error/get_startups: {e}")
+        return []

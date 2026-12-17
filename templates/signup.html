@@ -61,8 +61,9 @@
                 <option value="investor">Investor</option>
             </select>
           </div>
-        <input class='lf--submit' type='submit' value='LOGIN'>
+        <input class='lf--submit' type='submit' value='SIGN UP'>
     </form>
+    <a class='lf--forgot' href="{{ url_for('auth.login') }}">Already have an account? Log In!</a>
 
     {% if err %}
 
