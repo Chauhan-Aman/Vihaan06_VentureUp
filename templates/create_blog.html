@@ -12,51 +12,23 @@
 
 <body>
 
-    <!-- Navbar -->
-    <nav id="navbar">
-        <div class="container-add bb2sw">
-            <div id="logo">
-                <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="">
-                <h2>Venture Up</h2>
-            </div>
-            <div class="menu-bar">
-                <ul class="nav-ul">
-                    <li class="nav-item active"><a class="primary-a" href="./index.html">Home</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="primary-a" href="/">Blog</a>
-                        <div class="sub-menu-1">
-                            <ul>
-                                <li><a href="./Blog-form.html" target="_blank">Create BLog</a></li>
-                                <li><a href="./Blog-Page.html" target="_blank">Blogs</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item"><a class="primary-a" href="./index.html#About">About</a></li>
-                    <li class="nav-item"><a class="primary-a fixed" href="./index.html#Contact">Contact</a></li>
-                </ul>
-            </div>
-            <ul class="notification-section">
-                <li><a href="./Notification.html" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="" class="Bell-icon"></a></li>
-            </ul>
-            <div class="login">
-                <a href="" id="Log-in">Log In</a>
-                <button class="Register">Register</button>
-            </div>
-        </div>
-    </nav>
+{% include '_navbar.html' %}
 
     <section id="Blog">
         <form action="{{ url_for('startup.add_blog') }}" method="post">
         <h1 class="text-white">Write Startup Updates</h1>
-        <form class="Blog-container">
+        {% if err %}
+        <p class="text-warning text-center">{{ err }}</p>
+        {% endif %}
+        <div class="Blog-container">
             <h4 class="Blog-Title Blog-hw text-white">Title:</h4>
-            <input type="text" class="Blog-Text Blog-iw" name="title" id="Blog-Text">
+            <input type="text" class="Blog-Text Blog-iw" name="title" id="Blog-Text" required>
             <h5 class="Blog-Content-input Blog-hw text-white">Content:</h5>
-            <textarea name="content" id="Blog-Content-input" cols="30" rows="10"></textarea>
+            <textarea name="content" id="Blog-Content-input" cols="30" rows="10" required></textarea>
             <div class="Buttons-sc">
                 <button type="submit" class="Blog-scb">Submit</button>
             </div>
-        </form>
+        </div>
         </form>
     </section>
 

@@ -12,37 +12,7 @@
 
 <body>
 
-    <!-- Navbar -->
-    <nav id="navbar">
-        <div class="container-add bb2sw">
-            <div id="logo">
-                <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="">
-                <h2>Venture Up</h2>
-            </div>
-            <div class="menu-bar">
-                <ul class="nav-ul">
-                    <li class="nav-item active"><a class="primary-a" href="/">Home</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="primary-a" href="/">Blog</a>
-                        <div class="sub-menu-1">
-                            <ul>
-                                <li><a href="{{ url_for('startup.add_blog') }}" target="_blank">Create BLog</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item"><a class="primary-a" href="/">About</a></li>
-                    <li class="nav-item"><a class="primary-a fixed" href="/">Contact</a></li>
-                </ul>
-            </div>
-            <ul class="notification-section">
-                <li><a href="./Notification.html" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="" class="Bell-icon"></a></li>
-            </ul>
-            <div class="login">
-                <a href="/auth/login" id="Log-in">Log In</a>
-                <a href="/auth/signup"><button class="Register">Register</button></a>
-            </div>
-        </div>
-    </nav>
+{% include '_navbar.html' %}
 
     <!-- Home -->
     <section id="home" class="text-white">
@@ -150,21 +120,21 @@
                         <h2 class="fw-normal">Volkswagen</h2>
                         <p>Volkswagen, abbreviated as VW, is a German motor vehicle manufacturer headquartered in
                             Wolfsburg, Lower Saxony, Germany.</p>
-                        <p><a class="btn btn-secondary" href="./Company.html" target="_blank">Learn More »</a></p>
+                        <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Learn More »</a></p>
                     </div><!-- /.col-lg-4 -->
                     <div class="col-lg-4 text-center stup-cont stup-mlr">
                         <img src="{{ url_for('static', filename='img/Volkswagen.jpg') }}" alt="" class="MStart-up-img">
                         <h2 class="fw-normal">Volkswagen</h2>
                         <p>Volkswagen, abbreviated as VW, is a German motor vehicle manufacturer headquartered in
                             Wolfsburg, Lower Saxony, Germany.</p>
-                        <p><a class="btn btn-secondary" href="./Company.html" target="_blank">Learn More »</a></p>
+                        <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Learn More »</a></p>
                     </div><!-- /.col-lg-4 -->
                     <div class="col-lg-4 text-center stup-cont">
                         <img src="{{ url_for('static', filename='img/Volkswagen.jpg') }}" alt="" class="MStart-up-img">
                         <h2 class="fw-normal">Volkswagen</h2>
                         <p>Volkswagen, abbreviated as VW, is a German motor vehicle manufacturer headquartered in
                             Wolfsburg, Lower Saxony, Germany.</p>
-                        <p><a class="btn btn-secondary" href="./Company.html" target="_blank">Learn More »</a></p>
+                        <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Learn More »</a></p>
                     </div><!-- /.col-lg-4 -->
                 </div>
             </div>

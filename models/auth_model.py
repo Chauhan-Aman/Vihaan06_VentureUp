@@ -3,23 +3,19 @@ from models import user_dbs
 user_collection = user_dbs['users']
 
 
-
 def get_info(username):
-    # return user info
+    """Return user document by username, or None if missing/error."""
+    if not username:
+        return None
     try:
-        user_data = user_collection.find_one(
-            {"_id": username}
-        )
-
-        if user_data:
-            return user_data
+        return user_collection.find_one({"_id": username})
     except Exception as e:
         print(f"Error/get_info: {e}")
-        return False
+        return None
 
 
 def register(data):
-    # register user
+    """Insert a new user document."""
     try:
         user_collection.insert_one(data)
         return True
@@ -28,23 +24,29 @@ def register(data):
         return False
 
 
-def register_mentor(mentor_id, mentor_data):
-    # update the mentor's database
+def _update_user(user_id, fields):
     try:
         user_collection.update_one(
-            {"_id": mentor_id},
-            {"$set": mentor_data}
+            {"_id": user_id},
+            {"$set": fields}
         )
+        return True
     except Exception as e:
-        print(f"Error/register_mentor: {e}")
+        print(f"Error/update_user: {e}")
+        return False
+
+
+def mark_registered(user_id):
+    return _update_user(user_id, {"registration": True})
+
+
+def register_mentor(mentor_id, mentor_data):
+    """Update mentor profile fields and mark registration complete."""
+    data = {**mentor_data, "registration": True}
+    return _update_user(mentor_id, data)
 
 
 def register_investor(investor_id, investor_data):
-    # update investor's database
-    try:
-        user_collection.update_one(
-            {"_id": investor_id},
-            {"$set": investor_data}
-        )
-    except Exception as e:
-        print(f"Error/register_investor: {e}")
+    """Update investor profile fields and mark registration complete."""
+    data = {**investor_data, "registration": True}
+    return _update_user(investor_id, data)

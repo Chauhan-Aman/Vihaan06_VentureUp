@@ -12,38 +12,7 @@
 
 <body>
 
-    <!-- Navbar -->
-    <nav id="navbar">
-        <div class="container-add bb2sw">
-            <div id="logo">
-                <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="">
-                <h2>Venture Up</h2>
-            </div>
-            <div class="menu-bar">
-                <ul class="nav-ul">
-                    <li class="nav-item active"><a class="primary-a" href="./index.html">Home</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="primary-a" href="/">Blog</a>
-                        <div class="sub-menu-1">
-                            <ul>
-                                <li><a href="./Blog-form.html" target="_blank">Create BLog</a></li>
-                                <li><a href="./Blog-Page.html" target="_blank">Blogs</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item"><a class="primary-a" href="./index.html#About">About</a></li>
-                    <li class="nav-item"><a class="primary-a fixed" href="./index.html#Contact">Contact</a></li>
-                </ul>
-            </div>
-            <ul class="notification-section">
-                <li><a href="./Notification.html" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="" class="Bell-icon"></a></li>
-            </ul>
-            <div class="login">
-                <a href="" id="Log-in">Log In</a>
-                <button class="Register">Register</button>
-            </div>
-        </div>
-    </nav>
+{% include '_navbar.html' %}
 
 
 
@@ -77,35 +46,31 @@
                     <span class="Second-title-names">{{ startup['location'] }}</span>
                 </div>
                 <div class="social-images">
-                    <a href="{{ startup['twitter'] }}"><img class="social-images-img" src="{{ url_for('static', filename='img/ln.webp') }}ln.webp" alt=""></a>
-                    <a href="{{ startup['linkedin'] }}"><img class="social-images-img" src="{{ url_for('static', filename='img/twitter.png') }}" alt=""></a>
+                    <a href="{{ startup['twitter'] }}" target="_blank"><img class="social-images-img" src="{{ url_for('static', filename='img/twitter.png') }}" alt="Twitter"></a>
+                    <a href="{{ startup['linkedin'] }}" target="_blank"><img class="social-images-img" src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn"></a>
                 </div>
             </div>
         </div>
         <a href="{{ startup['url'] }}" target="_blank" class="Company-link">{{ startup['url'] }}</a>
-        <a href="./Feeds-section.html" class="Feeds-link">Company Feeds</a>
+        <a href="{{ url_for('startup.feed') }}" class="Feeds-link">Company Feeds</a>
         <div class="company-para">
             <h5>About Us</h5>
             <p>{{ startup['long_description'] }}</p>
         </div>
         <div class="company-updates">
             <h5 class="text-white">Updates</h5>
-            <div class="Update-1 links-dates">
-                <a href="https://m.economictimes.com/ " target="_blank">Tap Here to Open News Feeds About Company</a>
-                <p class="date text-white">July 16, 2022</p>
-            </div>
-            <div class="Update-2 links-dates">
-                <a href="https://twitter.com/home " target="_blank">Tap Here to Open News Feeds About Company</a>
-                <p class="date text-white">Jan 16, 2023</p>
-            </div>
-            <div class="Update-3 links-dates">
-                <a href="https://www.linkedin.com/ " target="_blank">Tap Here to Open News Feeds About Company</a>
-                <p class="date text-white">Mar 16, 2023</p>
-            </div>
-            <div class="Update-4 links-dates">
-                <a href="https://www.behance.net/" target="_blank">Tap Here to Open News Feeds About Company</a>
-                <p class="date text-white">Feb 16, 2023</p>
-            </div>
+            {% if blogs %}
+                {% for b in blogs %}
+                <div class="Update-1 links-dates">
+                    <a href="{{ url_for('startup.blog', blogid=b['_id']) }}">{{ b['title'] }}</a>
+                    <p class="date text-white">{{ b['date'] }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="Update-1 links-dates">
+                    <p class="text-white mb-0">No blog updates published yet.</p>
+                </div>
+            {% endif %}
         </div>
         <div class="Founders">
             <h3>Active Founders</h3>
@@ -116,13 +81,13 @@
         <div class="Company-Image-section">
             <h3>Gallery</h3>
             <div class="Company-Gallery">
-                <img src="https://source.unsplash.com/user/erondu/1600x900/?startups" alt=""
+                <img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt=""
                     class="Company-Gallery-images">
-                <img src="https://source.unsplash.com/user/erondu/1600x900/?invest" alt=""
+                <img src="{{ url_for('static', filename='img/About-2.jpg') }}" alt=""
                     class="Company-Gallery-images">
-                <img src="https://source.unsplash.com/user/erondu/1600x900/?money" alt=""
+                <img src="{{ url_for('static', filename='img/About-3.png') }}" alt=""
                     class="Company-Gallery-images">
-                <img src="https://source.unsplash.com/user/erondu/1600x900/?crypto" alt=""
+                <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt=""
                     class="Company-Gallery-images">
             </div>
             <button class="Load-More">Load More</button>

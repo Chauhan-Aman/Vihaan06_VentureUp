@@ -1,19 +1,34 @@
-<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
-
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investor Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+</head>
+<body>
 <form action="{{ url_for('auth.register') }}" method="post" enctype="multipart/form-data">
 
     <h1>Investor Info</h1>
+    {% if err %}
+    <p style="color:#c0392b;text-align:center;">{{ err }}</p>
+    {% endif %}
 
     <fieldset>
         <label for="domain">Domain:</label>
-        <select id="domain">
-            <option value="test">Test</option>
+        <select id="domain" name="domain" required>
+            <option value="B2B Software and Services">B2B Software and Services</option>
+            <option value="Artificial Intelligence">Artificial Intelligence</option>
+            <option value="Financial Technology">Financial Technology</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Consumer">Consumer</option>
+            <option value="SaaS">SaaS</option>
         </select>
     </fieldset>
 
     <fieldset>
-        <label for="pfp">Founder Profile Picture</label>
+        <label for="pfp">Profile Picture</label>
         <input type="file" id="pfp" name="investor_pfp" required>
 
         <label for="name">Name:</label>
@@ -28,3 +43,5 @@
 
     <button type="submit">Submit</button>
 </form>
+</body>
+</html>

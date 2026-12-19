@@ -4,23 +4,19 @@ post_collection = user_dbs['post']
 
 
 def add_post(post_data):
-    # add a post
+    """Insert a mentor post."""
     try:
         post_collection.insert_one(post_data)
+        return True
     except Exception as e:
         print(f"Error/add_post: {e}")
+        return False
 
 
-def get_post(mentors):
-    posts = []
+def get_post(mentors=None):
+    """Return all public mentor posts."""
     try:
-        public_posts = post_collection.find(
-            {"private": False}
-        )
-
-        for post in public_posts:
-            posts.append(post)
+        return list(post_collection.find({"private": False}))
     except Exception as e:
         print(f"Error/get_post: {e}")
-    
-    
+        return []

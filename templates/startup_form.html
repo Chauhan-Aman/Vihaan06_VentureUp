@@ -1,9 +1,18 @@
-<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
-
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+</head>
+<body>
 <form action="{{ url_for('auth.register') }}" method="post" enctype="multipart/form-data">
 
     <h1>Startup Info</h1>
+    {% if err %}
+    <p style="color:#c0392b;text-align:center;">{{ err }}</p>
+    {% endif %}
 
     <fieldset>
         <label for="logo">Company Logo</label>
@@ -17,10 +26,18 @@
 
         <label for="description">Description:</label>
         <textarea id="description" name="long_description"></textarea>
-        
+
         <label for="domain">Domain:</label>
-        <select id="domain">
-            <option value="test">Test</option>
+        <select id="domain" name="domain" required>
+            <option value="B2B Software and Services">B2B Software and Services</option>
+            <option value="Artificial Intelligence">Artificial Intelligence</option>
+            <option value="Financial Technology">Financial Technology</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Consumer">Consumer</option>
+            <option value="E-commerce">E-commerce</option>
+            <option value="SaaS">SaaS</option>
+            <option value="Real Estate and Construction">Real Estate and Construction</option>
         </select>
 
         <label for="url">Website URL:</label>
@@ -40,8 +57,8 @@
         <label for="pfp">Founder Profile Picture</label>
         <input type="file" id="pfp" name="founder_pfp" required>
 
-        <label for="name">Name:</label>
-        <input type="text" id="name" name="founder_name" value="{{ user['name'] }}" required>
+        <label for="founder_name">Name:</label>
+        <input type="text" id="founder_name" name="founder_name" value="{{ user['name'] }}" required>
 
         <label for="twitter">Twitter:</label>
         <input type="text" id="twitter" name="twitter" required>
@@ -52,3 +69,5 @@
 
     <button type="submit">Submit</button>
 </form>
+</body>
+</html>

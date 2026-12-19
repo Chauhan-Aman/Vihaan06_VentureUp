@@ -1,0 +1,45 @@
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="container-add bb2sw">
+            <div id="logo">
+                <a href="{{ url_for('home') }}" style="display:flex;align-items:center;text-decoration:none;">
+                    <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up">
+                    <h2>Venture Up</h2>
+                </a>
+            </div>
+            <div class="menu-bar">
+                <ul class="nav-ul">
+                    <li class="nav-item active"><a class="primary-a" href="{{ url_for('home') }}">Home</a></li>
+                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
+                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.feed') }}">Blog</a>
+                        <div class="sub-menu-1">
+                            <ul>
+                                <li><a href="{{ url_for('startup.add_blog') }}">Create Blog</a></li>
+                                <li><a href="{{ url_for('startup.feed') }}">Feeds</a></li>
+                                <li><a href="{{ url_for('mentor.mentor_home') }}">Mentors</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li class="nav-item"><a class="primary-a" href="{{ url_for('home') }}#About">About</a></li>
+                    <li class="nav-item"><a class="primary-a fixed" href="{{ url_for('home') }}#Contact">Contact</a></li>
+                </ul>
+            </div>
+            <ul class="notification-section">
+                <li><a href="{{ url_for('startup.feed') }}" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="Notifications" class="Bell-icon"></a></li>
+            </ul>
+            <div class="login">
+                {% if current_user %}
+                    {% if not current_user_registered %}
+                        <a href="{{ url_for('auth.register') }}" id="Log-in">Setup</a>
+                    {% else %}
+                        <a href="{{ url_for('profile') }}" id="Log-in">{{ current_user['sub'] }}</a>
+                    {% endif %}
+                    <a href="{{ url_for('auth.logout') }}"><button class="Register">Log Out</button></a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" id="Log-in">Log In</a>
+                    <a href="{{ url_for('auth.signup') }}"><button class="Register">Register</button></a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
