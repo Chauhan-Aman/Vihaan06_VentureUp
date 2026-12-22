@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Venture Up</title>
+    <title>{{ 'My Profile' if is_profile_view else 'Community Feeds' }} - Venture Up</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
@@ -15,105 +15,122 @@
     {% include '_navbar.html' %}
 
     <section id="Profile" class="text-black">
-        <h5 class="Profile-h text-white">Company Feeds</h5>
+        <h5 class="Profile-h text-white">{{ 'Profile Overview' if is_profile_view else 'Company & Mentor Feeds' }}</h5>
+
         <div class="Profile-container-feeds-sec">
-            <img class="Profile-pic"
-                src="{{ profile_user['pfp'] if profile_user and profile_user.get('pfp') else url_for('static', filename='img/profile.jpg') }}"
-                alt="">
-            <h2 class="Profile-Name">{{ profile_user['name'] if profile_user else 'John Wick' }}</h2>
-            <p class="Profile-About">
-                Founded in August of 2008 and based in San Francisco, California, Airbnb is a trusted community
-                marketplace for people to list, discover, and book unique accommodations around the world — online or
-                from a mobile phone. Whether an apartment for a night, a castle for a week, or a villa for a month,
-                Airbnb connects people to unique travel experiences, at any price point, in more than 33,000 cities and
-                192 countries. And with world-class customer service and a growing community of users, Airbnb is the
-                easiest way for people to monetize their extra space and showcase it to an audience of millions.
-            </p>
-            <div class="Profile-interests">
-                <span class="Profile-Interests-tags text-white">AI</span>
-                <span class="Profile-Interests-tags text-white">Biotech</span>
-                <span class="Profile-Interests-tags text-white">B2B</span>
-            </div>
+            {% if profile_user %}
+                {% set avatar = my_startup['pfp'] if my_startup and my_startup.get('pfp') else (profile_user.get('pfp') or url_for('static', filename='img/profile.jpg')) %}
+                <img class="Profile-pic" src="{{ avatar }}" alt="{{ profile_user['name'] }}">
+                <h2 class="Profile-Name">{{ profile_user['name'] }}</h2>
+                <p class="Profile-About">
+                    Role: <strong>{{ profile_user['role']|title }}</strong>
+                    {% if profile_user.get('email') %} &middot; {{ profile_user['email'] }}{% endif %}
+                    {% if my_startup %}
+                    <br>{{ my_startup['short_description'] }}
+                    <br><a href="{{ url_for('startup.startup_info', startupid=my_startup['_id']) }}">View {{ my_startup['name'] }}</a>
+                    {% endif %}
+                </p>
+                <div class="Profile-interests">
+                    {% if my_startup and my_startup.get('domain') %}
+                    <span class="Profile-Interests-tags text-white">{{ my_startup['domain'] }}</span>
+                    {% elif profile_user.get('domain') %}
+                    <span class="Profile-Interests-tags text-white">{{ profile_user['domain'] }}</span>
+                    {% endif %}
+                    <a href="{{ url_for('network.requests_inbox') }}" class="Profile-Interests-tags text-white text-decoration-none">Requests ({{ pending_requests_count }})</a>
+                </div>
+            {% else %}
+                <img class="Profile-pic" src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up">
+                <h2 class="Profile-Name">Venture Up Feed</h2>
+                <p class="Profile-About">
+                    Live updates from startups and public insights from mentors across the VentureUp community.
+                </p>
+                <div class="Profile-interests">
+                    <a href="{{ url_for('startup.startup_home') }}" class="Profile-Interests-tags text-white text-decoration-none">Startups</a>
+                    <a href="{{ url_for('mentor.mentor_home') }}" class="Profile-Interests-tags text-white text-decoration-none">Mentors</a>
+                    <a href="{{ url_for('network.investors_directory') }}" class="Profile-Interests-tags text-white text-decoration-none">Investors</a>
+                </div>
+            {% endif %}
         </div>
-        <!-- <div class="All-Feeds-Container"> -->
+
         <div class="Profile-feeds-container">
-            <div class="Profile-feeds-s">
-                <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="" class="Blog-cl">
-                <span class="text-white">Airbnb</span>
-                <div class="Profile-Feeds-content text-white">
-                    <h2>Artificial Intelligence in Healthcare.</h2>
-                    <p>The healthcare industry is being transformed by the power of artificial intelligence (AI), which
-                        is
-                        enabling better diagnostics, more personalized treatment plans, and more efficient drug
-                        discovery
-                        processes. From precision medicine to telemedicine, AI is driving innovation that is improving
-                        patient outcomes and enhancing the quality of care. In this blog post, we will explore some of
-                        the
-                        latest developments in AI and how they are redefining the future of healthcare.
-                    </p>
+            {% if not is_profile_view %}
+            <form method="get" action="{{ url_for('startup.feed') }}" class="mb-3 d-flex gap-2">
+                <input type="text" name="q" value="{{ search_query|default('') }}" class="form-control" placeholder="Search feed posts...">
+                <button type="submit" class="btn btn-outline-light">Search</button>
+            </form>
+            {% endif %}
+
+            {% if feed_blogs %}
+                {% for b in feed_blogs %}
+                <div class="Profile-feeds-s">
+                    <img src="{{ b['company_logo'] }}" alt="{{ b['company_name'] }}" class="Blog-cl">
+                    <span class="text-white">
+                        <a href="{{ url_for('startup.startup_info', startupid=b['company']) }}" class="text-white text-decoration-none">{{ b['company_name'] }}</a>
+                        &middot; {{ b['date'] }}
+                    </span>
+                    <div class="Profile-Feeds-content text-white">
+                        <h2><a href="{{ url_for('startup.blog', blogid=b['_id']) }}" class="text-white text-decoration-none">{{ b['title'] }}</a></h2>
+                        <p>{{ b['content'] }}</p>
+                        <small class="text-secondary">{{ b.get('views', 0) }} views &middot; {{ (b.get('liked_by') or [])|length }} likes &middot; {{ (b.get('comments') or [])|length }} comments</small>
+                    </div>
                 </div>
-            </div>
-            <div class="Profile-feeds-s">
-                <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="" class="Blog-cl">
-                <span class="text-white">Airbnb</span>
-                <div class="Profile-Feeds-content text-white">
-                    <h2>Artificial Intelligence in Healthcare.</h2>
-                    <p>The healthcare industry is being transformed by the power of artificial intelligence (AI), which
-                        is
-                        enabling better diagnostics, more personalized treatment plans, and more efficient drug
-                        discovery
-                        processes. From precision medicine to telemedicine, AI is driving innovation that is improving
-                        patient outcomes and enhancing the quality of care. In this blog post, we will explore some of
-                        the
-                        latest developments in AI and how they are redefining the future of healthcare.
-                    </p>
+                {% endfor %}
+            {% endif %}
+
+            {% if mentor_posts %}
+                {% for p in mentor_posts %}
+                <div class="Profile-feeds-s">
+                    <img src="{{ url_for('static', filename='img/profile.jpg') }}" alt="{{ p['creator'] }}" class="Blog-cl">
+                    <span class="text-white">Mentor: {{ p['creator'] }}</span>
+                    <div class="Profile-Feeds-content text-white">
+                        <h2>{{ p['title'] }}</h2>
+                        <p>{{ p['content'] }}</p>
+                    </div>
                 </div>
-            </div>
-            <div class="Profile-feeds-s">
-                <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="" class="Blog-cl">
-                <span class="text-white">Airbnb</span>
-                <div class="Profile-Feeds-content text-white">
-                    <h2>Artificial Intelligence in Healthcare.</h2>
-                    <p>
-                        The healthcare industry is being transformed by the power of artificial intelligence (AI), which
-                        is
-                        enabling better diagnostics, more personalized treatment plans, and more efficient drug
-                        discovery
-                        processes. From precision medicine to telemedicine, AI is driving innovation that is improving
-                        patient outcomes and enhancing the quality of care. In this blog post, we will explore some of
-                        the
-                        latest developments in AI and how they are redefining the future of healthcare.
-                    </p>
+                {% endfor %}
+            {% endif %}
+
+            {% if not feed_blogs and not mentor_posts %}
+                <div class="Profile-feeds-s">
+                    <div class="Profile-Feeds-content text-white">
+                        <h2>No posts published yet</h2>
+                        <p>Startups and mentors can publish updates using Create Blog or Create Mentor Post.</p>
+                    </div>
                 </div>
-            </div>
+            {% endif %}
         </div>
+
         <div class="Profile-Work">
-            <h4 class="Type-of-Work">Investments</h4>
-            <div class="Profile-Company-Names">
-                <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="" class="Profile-Work-Logo">
-                <span class="Profile-Company-Name">Airbnb</span>
-            </div>
-            <div class="Profile-Company-Names">
-                <img src="https://logos-world.net/wp-content/uploads/2020/09/SpaceX-Logo.png" alt=""
-                    class="Profile-Work-Logo">
-                <span class="Profile-Company-Name">Spacex</span>
-            </div>
-            <div class="Profile-Company-Names">
-                <img src="https://e7.pngegg.com/pngimages/926/415/png-clipart-tesla-logo-tesla-icon-electric-vehicles.png"
-                    alt="" class="Profile-Work-Logo">
-                <span class="Profile-Company-Name">Tesla</span>
-            </div>
-            <div class="Profile-Company-Names">
-                <img src="https://wallpaperaccess.com/full/6578147.jpg" alt="" class="Profile-Work-Logo">
-                <span class="Profile-Company-Name">TATA</span>
-            </div>
+            <h4 class="Type-of-Work">{{ 'Connected Startups' if is_profile_view and profile_user and profile_user['role'] != 'startup' else 'Startups on Venture Up' }}</h4>
+            {% if sidebar_startups %}
+                {% for s in sidebar_startups %}
+                <div class="Profile-Company-Names">
+                    <img src="{{ s['logo'] }}" alt="{{ s['name'] }}" class="Profile-Work-Logo">
+                    <a href="{{ url_for('startup.startup_info', startupid=s['_id']) }}" class="Profile-Company-Name text-decoration-none text-black">{{ s['name'] }}</a>
+                </div>
+                {% endfor %}
+            {% elif my_startup %}
+                <div class="Profile-Company-Names">
+                    <img src="{{ my_startup['logo'] }}" alt="{{ my_startup['name'] }}" class="Profile-Work-Logo">
+                    <a href="{{ url_for('startup.startup_info', startupid=my_startup['_id']) }}" class="Profile-Company-Name text-decoration-none text-black">{{ my_startup['name'] }}</a>
+                </div>
+            {% else %}
+                <p class="px-3 text-muted small">No startups connected yet.</p>
+            {% endif %}
         </div>
-        <a href="{{ url_for('startup.add_blog') }}" target="_blank">
+
+        {% if current_user and current_user['role'] == 'mentor' %}
+        <a href="{{ url_for('mentor.add_blog') }}">
+            <button class="Create-blog-btn-feeds">Create Post</button>
+        </a>
+        {% else %}
+        <a href="{{ url_for('startup.add_blog') }}">
             <button class="Create-blog-btn-feeds">Create Blog</button>
         </a>
+        {% endif %}
     </section>
 
-    <a href="#" class="Back-To-Top">&#8679</a>
+    <a href="#" class="Back-To-Top">&#8679;</a>
 
     <!-- Script -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"

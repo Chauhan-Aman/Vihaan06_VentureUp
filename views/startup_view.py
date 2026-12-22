@@ -1,12 +1,26 @@
 from datetime import datetime
 import uuid
 from flask import Blueprint, abort, redirect, render_template, request, url_for
-from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 
 import models.auth_model as user_db
+import models.mentor_model as mentor_db
 import models.startup_model as startup_db
 
 startup = Blueprint('startup', __name__, template_folder="templates")
+
+
+def _enrich_blogs(blogs):
+    startup_map = {s['_id']: s for s in startup_db.get_startups()}
+    enriched = []
+    for b in blogs:
+        comp = startup_map.get(b.get('company')) or {}
+        enriched.append({
+            **b,
+            "company_name": comp.get('name', b.get('company', 'Unknown')),
+            "company_logo": comp.get('logo', url_for('static', filename='img/Company-logo.png')),
+        })
+    return enriched
 
 
 @startup.route('/')
@@ -17,7 +31,43 @@ def startup_home():
 
 @startup.route('/feed')
 def feed():
-    return render_template('feed.html')
+    q = (request.args.get('q') or '').strip().lower()
+    all_blogs = _enrich_blogs(startup_db.get_all_blogs())
+    if q:
+        all_blogs = [
+            b for b in all_blogs
+            if q in (b.get('title') or '').lower()
+            or q in (b.get('content') or '').lower()
+            or q in (b.get('company_name') or '').lower()
+        ]
+
+    mentor_posts = mentor_db.get_post()
+    if q:
+        mentor_posts = [
+            p for p in mentor_posts
+            if q in (p.get('title') or '').lower() or q in (p.get('content') or '').lower()
+        ]
+
+    startups = startup_db.get_startups()
+
+    profile_user = None
+    try:
+        verify_jwt_in_request(optional=True, locations='cookies')
+        ident = get_jwt_identity()
+        if ident and isinstance(ident, dict):
+            profile_user = user_db.get_info(ident.get('sub'))
+    except Exception:
+        profile_user = None
+
+    return render_template(
+        'feed.html',
+        profile_user=profile_user,
+        feed_blogs=all_blogs,
+        mentor_posts=mentor_posts,
+        sidebar_startups=startups[:6],
+        search_query=request.args.get('q', ''),
+        is_profile_view=False,
+    )
 
 
 @startup.route('/<startupid>')
@@ -30,7 +80,20 @@ def startup_info(startupid):
         "name": startup_data.get('founder', 'Unknown')
     }
     blogs = startup_db.get_blogs(startupid)
-    return render_template('startup.html', startup=startup_data, founder=founder, blogs=blogs)
+    mentors = [
+        m for m in (user_db.get_info(uid) for uid in (startup_data.get('mentors') or [])) if m
+    ]
+    investors = [
+        inv for inv in (user_db.get_info(uid) for uid in (startup_data.get('investors') or [])) if inv
+    ]
+    return render_template(
+        'startup.html',
+        startup=startup_data,
+        founder=founder,
+        blogs=blogs,
+        connected_mentors=mentors,
+        connected_investors=investors,
+    )
 
 
 @startup.route('/addblog', methods=['GET', 'POST'])
@@ -76,8 +139,48 @@ def blog(blogid):
     if not blog_data:
         abort(404)
 
+    startup_db.increment_blog_views(blogid)
+    blog_data = startup_db.get_blog(blogid) or blog_data
+
     company_data = startup_db.get_startup(name=blog_data.get('company')) or {
         "name": blog_data.get('company', 'Unknown'),
         "logo": url_for('static', filename='img/Company-logo.png'),
     }
-    return render_template('blog.html', blog=blog_data, company=company_data)
+
+    q = (request.args.get('q') or '').strip().lower()
+    other_blogs = [b for b in _enrich_blogs(startup_db.get_all_blogs()) if b.get('_id') != blogid]
+    if q:
+        other_blogs = [
+            b for b in other_blogs
+            if q in (b.get('title') or '').lower() or q in (b.get('content') or '').lower()
+        ]
+
+    return render_template(
+        'blog.html',
+        blog=blog_data,
+        company=company_data,
+        more_blogs=other_blogs[:6],
+        search_query=request.args.get('q', ''),
+    )
+
+
+@startup.route('/blog/<blogid>/like', methods=['POST'])
+@jwt_required(locations='cookies')
+def toggle_like(blogid):
+    if not startup_db.get_blog(blogid):
+        abort(404)
+    user = get_jwt_identity()
+    startup_db.toggle_blog_like(blogid, user['sub'])
+    return redirect(url_for('startup.blog', blogid=blogid))
+
+
+@startup.route('/blog/<blogid>/comment', methods=['POST'])
+@jwt_required(locations='cookies')
+def add_comment(blogid):
+    if not startup_db.get_blog(blogid):
+        abort(404)
+    user = get_jwt_identity()
+    text = (request.form.get('comment') or '').strip()
+    if text:
+        startup_db.add_blog_comment(blogid, user['sub'], text)
+    return redirect(url_for('startup.blog', blogid=blogid) + '#Comments')

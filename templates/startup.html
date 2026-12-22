@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Venture Up</title>
+    <title>{{ startup['name'] }} - Venture Up</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
@@ -14,23 +14,23 @@
 
 {% include '_navbar.html' %}
 
-
-
     <section class="Company">
-        <p class="Home-Companies-Name">Home &gt Companies &gt {{ startup['name'] }}</p>
+        <p class="Home-Companies-Name">Home &gt; Companies &gt; {{ startup['name'] }}</p>
         <div class="company-container">
 
             <div class="company-logo-info">
-                <img src="{{ startup['logo'] }}" alt="" class="Company-logo-png">
+                <img src="{{ startup['logo'] }}" alt="{{ startup['name'] }}" class="Company-logo-png">
                 <div class="company-info-tags">
                     <h3>{{ startup['name'] }}</h3>
                     <h5>{{ startup['short_description'] }}</h5>
-                    <span class=" tag tag-4">{{ startup['domain'] }}</span>
+                    {% if startup.get('domain') %}
+                    <span class="tag tag-4">{{ startup['domain'] }}</span>
+                    {% endif %}
                 </div>
             </div>
         </div>
         <div class="company-socials">
-            <img class="company-logo-socials" src="{{ startup['logo'] }}" alt="">
+            <img class="company-logo-socials" src="{{ startup['logo'] }}" alt="{{ startup['name'] }}">
             <h6>{{ startup['name'] }}</h6>
             <div class="title-names-container">
                 <div class="title-names Founded">
@@ -53,6 +53,23 @@
         </div>
         <a href="{{ startup['url'] }}" target="_blank" class="Company-link">{{ startup['url'] }}</a>
         <a href="{{ url_for('startup.feed') }}" class="Feeds-link">Company Feeds</a>
+
+        {% if current_user and current_user['role'] in ['mentor', 'investor'] and current_user_registered %}
+            {% set already_connected = (current_user['sub'] in (startup.get('mentors') or [])) or (current_user['sub'] in (startup.get('investors') or [])) %}
+            <div class="company-para" style="margin-top:24px;">
+                {% if already_connected %}
+                    <span class="badge bg-success">Connected as {{ current_user['role']|title }}</span>
+                {% else %}
+                    <form action="{{ url_for('network.send_request') }}" method="post" class="d-flex gap-2 align-items-center flex-wrap">
+                        <input type="hidden" name="startup_id" value="{{ startup['_id'] }}">
+                        <input type="hidden" name="next" value="{{ url_for('startup.startup_info', startupid=startup['_id']) }}">
+                        <input type="text" name="message" class="form-control form-control-sm" style="max-width:360px;" placeholder="Intro message to {{ startup['name'] }}...">
+                        <button type="submit" class="btn btn-sm btn-primary">Connect as {{ current_user['role']|title }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+
         <div class="company-para">
             <h5>About Us</h5>
             <p>{{ startup['long_description'] }}</p>
@@ -77,6 +94,22 @@
             <div class="Founder-1">
                 <h5 class="Founder-Name">{{ founder['name'] }}</h5>
             </div>
+            {% if connected_mentors %}
+            <h4 class="text-white mt-4">Mentors</h4>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                {% for m in connected_mentors %}
+                <span class="badge bg-info text-dark p-2">{{ m['name'] }}{% if m.get('domain') %} ({{ m['domain'] }}){% endif %}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% if connected_investors %}
+            <h4 class="text-white mt-4">Investors</h4>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                {% for inv in connected_investors %}
+                <span class="badge bg-warning text-dark p-2">{{ inv['name'] }}{% if inv.get('domain') %} ({{ inv['domain'] }}){% endif %}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
         </div>
         <div class="Company-Image-section">
             <h3>Gallery</h3>
@@ -90,15 +123,13 @@
                 <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt=""
                     class="Company-Gallery-images">
             </div>
-            <button class="Load-More">Load More</button>
         </div>
-        <!-- <button class="Scroll-Up">Scroll-Up</button> -->
     </section>
 
-    <a href="#" class="Back-To-Top">&#8679</a>
+    <a href="#" class="Back-To-Top">&#8679;</a>
 
     <section class="contact">
-        <h6>&#169 by Company Name. All Rights Reserved</h6>
+        <h6>&#169; Venture Up. All Rights Reserved</h6>
     </section>
 
     <!-- Script -->
