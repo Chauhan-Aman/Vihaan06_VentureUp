@@ -20,10 +20,54 @@ class _UpdateResult:
         self.modified_count = modified_count
 
 
+def _match_condition(doc_val, cond) -> bool:
+    if isinstance(cond, dict):
+        for op, target in cond.items():
+            if op == "$in":
+                if doc_val not in target:
+                    return False
+            elif op == "$ne":
+                if doc_val == target:
+                    return False
+            else:
+                if doc_val != cond:
+                    return False
+        return True
+    return doc_val == cond
+
+
 def _matches(doc: dict, filt: dict | None) -> bool:
     if not filt:
         return True
-    return all(doc.get(k) == v for k, v in filt.items())
+    for k, v in filt.items():
+        if k == "$or":
+            if not any(_matches(doc, sub) for sub in v):
+                return False
+        elif not _match_condition(doc.get(k), v):
+            return False
+    return True
+
+
+def _apply_update(doc: dict, update: dict) -> None:
+    if "$set" in update:
+        doc.update(deepcopy(update["$set"]))
+    if "$inc" in update:
+        for field, delta in update["$inc"].items():
+            doc[field] = (doc.get(field) or 0) + delta
+    if "$push" in update:
+        for field, val in update["$push"].items():
+            lst = doc.setdefault(field, [])
+            lst.append(deepcopy(val))
+    if "$addToSet" in update:
+        for field, val in update["$addToSet"].items():
+            lst = doc.setdefault(field, [])
+            if val not in lst:
+                lst.append(deepcopy(val))
+    if "$pull" in update:
+        for field, val in update["$pull"].items():
+            lst = doc.get(field, [])
+            if isinstance(lst, list):
+                doc[field] = [item for item in lst if item != val]
 
 
 class LocalCollection:
@@ -64,8 +108,7 @@ class LocalCollection:
             docs = self._store._get_docs(self._db_name, self._col_name)
             for doc in docs:
                 if _matches(doc, filter):
-                    if "$set" in update:
-                        doc.update(deepcopy(update["$set"]))
+                    _apply_update(doc, update)
                     self._store._persist()
                     return _UpdateResult(1, 1)
             return _UpdateResult(0, 0)
@@ -110,4 +153,3 @@ class LocalMongoClient:
 
     def __getitem__(self, db_name: str) -> LocalDatabase:
         return LocalDatabase(self, db_name)
-

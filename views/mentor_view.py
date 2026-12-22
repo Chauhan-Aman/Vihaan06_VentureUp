@@ -2,6 +2,7 @@ import uuid
 from flask import Blueprint, redirect, render_template, request, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
+import models.auth_model as user_db
 import models.mentor_model as mentor_db
 
 mentor = Blueprint('mentor', __name__, template_folder="templates")
@@ -10,7 +11,8 @@ mentor = Blueprint('mentor', __name__, template_folder="templates")
 @mentor.route('/')
 def mentor_home():
     posts = mentor_db.get_post()
-    return render_template('mentor.html', posts=posts)
+    mentors = user_db.get_users_by_role('mentor', registered_only=True)
+    return render_template('mentor.html', posts=posts, mentors=mentors)
 
 
 @mentor.route('/addpost', methods=['GET', 'POST'])

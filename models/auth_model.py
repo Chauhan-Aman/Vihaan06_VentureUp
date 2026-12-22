@@ -1,6 +1,7 @@
 from models import user_dbs
 
 user_collection = user_dbs['users']
+subscriber_collection = user_dbs['subscribers']
 
 
 def get_info(username):
@@ -12,6 +13,18 @@ def get_info(username):
     except Exception as e:
         print(f"Error/get_info: {e}")
         return None
+
+
+def get_users_by_role(role, registered_only=True):
+    """Return users matching a role (optionally only completed profiles)."""
+    filt = {"role": role}
+    if registered_only:
+        filt["registration"] = True
+    try:
+        return list(user_collection.find(filt))
+    except Exception as e:
+        print(f"Error/get_users_by_role: {e}")
+        return []
 
 
 def register(data):
@@ -50,3 +63,28 @@ def register_investor(investor_id, investor_data):
     """Update investor profile fields and mark registration complete."""
     data = {**investor_data, "registration": True}
     return _update_user(investor_id, data)
+
+
+def add_client(user_id, startup_id):
+    """Attach a connected startup ID to a mentor or investor."""
+    try:
+        user_collection.update_one(
+            {"_id": user_id},
+            {"$addToSet": {"clients": startup_id}}
+        )
+        return True
+    except Exception as e:
+        print(f"Error/add_client: {e}")
+        return False
+
+
+def add_subscriber(email):
+    """Subscribe an email to the mailing list; returns (ok, already_subscribed)."""
+    try:
+        if subscriber_collection.find_one({"_id": email}):
+            return True, True
+        subscriber_collection.insert_one({"_id": email, "email": email})
+        return True, False
+    except Exception as e:
+        print(f"Error/add_subscriber: {e}")
+        return False, False

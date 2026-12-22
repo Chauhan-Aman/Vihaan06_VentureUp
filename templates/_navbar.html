@@ -17,6 +17,10 @@
                                 <li><a href="{{ url_for('startup.add_blog') }}">Create Blog</a></li>
                                 <li><a href="{{ url_for('startup.feed') }}">Feeds</a></li>
                                 <li><a href="{{ url_for('mentor.mentor_home') }}">Mentors</a></li>
+                                <li><a href="{{ url_for('network.investors_directory') }}">Investors</a></li>
+                                {% if current_user %}
+                                <li><a href="{{ url_for('network.requests_inbox') }}">Requests</a></li>
+                                {% endif %}
                             </ul>
                         </div>
                     </li>
@@ -25,7 +29,14 @@
                 </ul>
             </div>
             <ul class="notification-section">
-                <li><a href="{{ url_for('startup.feed') }}" class="Bell-icon-a"><img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="Notifications" class="Bell-icon"></a></li>
+                <li>
+                    <a href="{{ url_for('network.requests_inbox') if current_user else url_for('startup.feed') }}" class="Bell-icon-a">
+                        <img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="Notifications" class="Bell-icon">
+                        {% if pending_requests_count %}
+                        <span class="badge bg-danger rounded-pill" style="position:relative;top:-10px;left:-6px;font-size:10px;">{{ pending_requests_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
             </ul>
             <div class="login">
                 {% if current_user %}
@@ -42,4 +53,3 @@
             </div>
         </div>
     </nav>
-

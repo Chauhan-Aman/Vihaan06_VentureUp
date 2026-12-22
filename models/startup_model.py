@@ -1,3 +1,4 @@
+from datetime import datetime
 from models import startup_dbs
 
 startup_collection = startup_dbs['startup']
@@ -33,6 +34,20 @@ def get_startup(name=False, founder=False):
     return None
 
 
+def add_connection(startup_id, role, username):
+    """Add an accepted mentor or investor username to a startup document."""
+    field = "mentors" if role == "mentor" else "investors"
+    try:
+        startup_collection.update_one(
+            {"_id": startup_id},
+            {"$addToSet": {field: username}}
+        )
+        return True
+    except Exception as e:
+        print(f"Error/add_connection: {e}")
+        return False
+
+
 def get_blogs(company_id):
     """Return blogs written by a startup."""
     try:
@@ -42,10 +57,27 @@ def get_blogs(company_id):
         return []
 
 
+def get_all_blogs():
+    """Return all startup blogs ordered newest first."""
+    try:
+        blogs = list(blog_collection.find({}))
+        blogs.reverse()
+        return blogs
+    except Exception as e:
+        print(f"Error/get_all_blogs: {e}")
+        return []
+
+
 def add_blog(blog_data):
     """Insert a startup blog post."""
+    data = {
+        "views": 0,
+        "liked_by": [],
+        "comments": [],
+        **blog_data,
+    }
     try:
-        blog_collection.insert_one(blog_data)
+        blog_collection.insert_one(data)
         return True
     except Exception as e:
         print(f"Error/add_blog: {e}")
@@ -59,6 +91,46 @@ def get_blog(blogid):
     except Exception as e:
         print(f"Error/get_blog: {e}")
         return None
+
+
+def increment_blog_views(blogid):
+    """Increment view count for a blog post."""
+    try:
+        blog_collection.update_one({"_id": blogid}, {"$inc": {"views": 1}})
+    except Exception as e:
+        print(f"Error/increment_blog_views: {e}")
+
+
+def toggle_blog_like(blogid, username):
+    """Toggle like for username on a blog post; returns updated liked state."""
+    try:
+        blog_doc = blog_collection.find_one({"_id": blogid})
+        if not blog_doc:
+            return False
+        liked_by = blog_doc.get("liked_by") or []
+        if username in liked_by:
+            blog_collection.update_one({"_id": blogid}, {"$pull": {"liked_by": username}})
+            return False
+        blog_collection.update_one({"_id": blogid}, {"$addToSet": {"liked_by": username}})
+        return True
+    except Exception as e:
+        print(f"Error/toggle_blog_like: {e}")
+        return False
+
+
+def add_blog_comment(blogid, author, text):
+    """Append a comment to a blog post."""
+    comment = {
+        "author": author,
+        "text": text,
+        "date": datetime.today().strftime("%Y-%m-%d %H:%M"),
+    }
+    try:
+        blog_collection.update_one({"_id": blogid}, {"$push": {"comments": comment}})
+        return True
+    except Exception as e:
+        print(f"Error/add_blog_comment: {e}")
+        return False
 
 
 def get_startups():

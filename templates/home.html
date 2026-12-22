@@ -115,27 +115,35 @@
             <h1 class="Major-stheading">Major Start-Ups</h1>
             <div class="Major-stups-container">
                 <div class="row">
-                    <div class="col-lg-4 text-center stup-cont">
-                        <img src="{{ url_for('static', filename='img/Volkswagen.jpg') }}" alt="" class="MStart-up-img">
-                        <h2 class="fw-normal">Volkswagen</h2>
-                        <p>Volkswagen, abbreviated as VW, is a German motor vehicle manufacturer headquartered in
-                            Wolfsburg, Lower Saxony, Germany.</p>
-                        <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Learn More »</a></p>
-                    </div><!-- /.col-lg-4 -->
-                    <div class="col-lg-4 text-center stup-cont stup-mlr">
-                        <img src="{{ url_for('static', filename='img/Volkswagen.jpg') }}" alt="" class="MStart-up-img">
-                        <h2 class="fw-normal">Volkswagen</h2>
-                        <p>Volkswagen, abbreviated as VW, is a German motor vehicle manufacturer headquartered in
-                            Wolfsburg, Lower Saxony, Germany.</p>
-                        <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Learn More »</a></p>
-                    </div><!-- /.col-lg-4 -->
-                    <div class="col-lg-4 text-center stup-cont">
-                        <img src="{{ url_for('static', filename='img/Volkswagen.jpg') }}" alt="" class="MStart-up-img">
-                        <h2 class="fw-normal">Volkswagen</h2>
-                        <p>Volkswagen, abbreviated as VW, is a German motor vehicle manufacturer headquartered in
-                            Wolfsburg, Lower Saxony, Germany.</p>
-                        <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Learn More »</a></p>
-                    </div><!-- /.col-lg-4 -->
+                    {% if featured_startups %}
+                        {% for s in featured_startups %}
+                        <div class="col-lg-4 text-center stup-cont {{ 'stup-mlr' if loop.index == 2 else '' }}">
+                            <img src="{{ s['logo'] }}" alt="{{ s['name'] }}" class="MStart-up-img">
+                            <h2 class="fw-normal">{{ s['name'] }}</h2>
+                            <p>{{ s['short_description'] }}</p>
+                            <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_info', startupid=s['_id']) }}">Learn More &raquo;</a></p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-lg-4 text-center stup-cont">
+                            <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="Startups" class="MStart-up-img">
+                            <h2 class="fw-normal">Explore Startups</h2>
+                            <p>Browse registered early-stage ventures across AI, Fintech, SaaS, and Healthcare.</p>
+                            <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Explore &raquo;</a></p>
+                        </div>
+                        <div class="col-lg-4 text-center stup-cont stup-mlr">
+                            <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Mentors" class="MStart-up-img">
+                            <h2 class="fw-normal">Connect with Mentors</h2>
+                            <p>Collaborate with experienced operators and domain experts to accelerate growth.</p>
+                            <p><a class="btn btn-secondary" href="{{ url_for('mentor.mentor_home') }}">Browse Mentors &raquo;</a></p>
+                        </div>
+                        <div class="col-lg-4 text-center stup-cont">
+                            <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="Investors" class="MStart-up-img">
+                            <h2 class="fw-normal">Meet Investors</h2>
+                            <p>Pitch your startup directly to active angel investors and funds on VentureUp.</p>
+                            <p><a class="btn btn-secondary" href="{{ url_for('network.investors_directory') }}">Browse Investors &raquo;</a></p>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -169,11 +177,20 @@
                 </div>
             </div>
             <div class="Join-Mailing-list text-black">
-                <h1>Join our Mailing list</h1>
-                <label for="email-contact" class="Email-h">Email*</label>
-                <br>
-                <input type="email" name="" id="email-contact" placeholder="Enter your Email">
-                <button class="btn-signup-h">Sign Up</button>
+                <form action="{{ url_for('subscribe') }}" method="post">
+                    <h1>Join our Mailing list</h1>
+                    <label for="email-contact" class="Email-h">Email*</label>
+                    <br>
+                    <input type="email" name="email" id="email-contact" placeholder="Enter your Email" required>
+                    <button type="submit" class="btn-signup-h">Sign Up</button>
+                    {% if subscribed_status == 'ok' %}
+                    <p class="mt-2 text-success fw-bold">Subscribed successfully!</p>
+                    {% elif subscribed_status == 'exists' %}
+                    <p class="mt-2 text-primary fw-bold">You are already subscribed.</p>
+                    {% elif subscribed_status == 'invalid' %}
+                    <p class="mt-2 text-danger fw-bold">Please enter a valid email address.</p>
+                    {% endif %}
+                </form>
             </div>
         </div>
     </section>

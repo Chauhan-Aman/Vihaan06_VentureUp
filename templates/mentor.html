@@ -15,16 +15,65 @@
 
     <section class="container py-5 text-white">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>Mentor Posts</h1>
-            {% if current_user and current_user['role'] == 'mentor' %}
-            <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-primary">Create Mentor Post</a>
-            {% endif %}
+            <h1>Mentors &amp; Insights</h1>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('network.investors_directory') }}" class="btn btn-outline-light">Browse Investors</a>
+                {% if current_user and current_user['role'] == 'mentor' %}
+                <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-primary">Create Mentor Post</a>
+                {% endif %}
+            </div>
         </div>
 
+        {% if request.args.get('msg') %}
+        <div class="alert alert-info">{{ request.args.get('msg') }}</div>
+        {% endif %}
+
+        <h3 class="mb-3">Registered Mentors</h3>
+        {% if mentors %}
+            <div class="row g-4 mb-5">
+            {% for m in mentors %}
+                <div class="col-md-6">
+                    <div class="card bg-dark text-white border-secondary p-3 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <img src="{{ m.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ m['name'] }}" style="width:64px;height:64px;object-fit:cover;border-radius:50%;">
+                            <div>
+                                <h4 class="mb-1">{{ m['name'] }}</h4>
+                                {% if m.get('domain') %}
+                                <span class="badge bg-secondary">{{ m['domain'] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-3 d-flex gap-3">
+                            {% if m.get('twitter') %}
+                            <a href="{{ m['twitter'] }}" target="_blank" class="link-info text-decoration-none">Twitter</a>
+                            {% endif %}
+                            {% if m.get('linkedin') %}
+                            <a href="{{ m['linkedin'] }}" target="_blank" class="link-info text-decoration-none">LinkedIn</a>
+                            {% endif %}
+                        </div>
+                        {% if current_user and current_user['role'] == 'startup' and current_user_registered %}
+                        <form action="{{ url_for('network.send_request') }}" method="post" class="mt-auto">
+                            <input type="hidden" name="target_user" value="{{ m['_id'] }}">
+                            <input type="hidden" name="next" value="{{ url_for('mentor.mentor_home') }}">
+                            <div class="input-group">
+                                <input type="text" name="message" class="form-control form-control-sm" placeholder="Ask for mentorship...">
+                                <button type="submit" class="btn btn-sm btn-primary">Request Mentorship</button>
+                            </div>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-secondary mb-5">No registered mentors yet.</p>
+        {% endif %}
+
+        <h3 class="mb-3">Mentor Posts</h3>
         {% if posts %}
             {% for post in posts %}
             <div class="card bg-dark text-white border-secondary mb-3 p-3">
-                <h3>{{ post['title'] }}</h3>
+                <h4>{{ post['title'] }}</h4>
                 <p class="text-secondary mb-2">By {{ post['creator'] }}</p>
                 <p class="mb-0">{{ post['content'] }}</p>
             </div>
@@ -40,4 +89,3 @@
 </body>
 
 </html>
-

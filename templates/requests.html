@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connection Requests - Venture Up</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
+</head>
+
+<body>
+    {% include '_navbar.html' %}
+
+    <section class="container py-5 text-white">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Connection Requests</h1>
+            <a href="{{ url_for('profile') }}" class="btn btn-outline-light">Back to Profile</a>
+        </div>
+
+        {% if status_msg %}
+        <div class="alert alert-info">{{ status_msg }}</div>
+        {% endif %}
+
+        <h3 class="mb-3">Incoming Requests</h3>
+        {% if incoming %}
+            {% for req in incoming %}
+            <div class="card bg-dark text-white border-secondary mb-3 p-3">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <h5 class="mb-1">
+                            {{ req['from_user'] }} ({{ req['from_role'] }}) &rarr;
+                            <a href="{{ url_for('startup.startup_info', startupid=req['startup_id']) }}" class="link-info">{{ req['startup_name'] }}</a>
+                        </h5>
+                        <p class="text-secondary small mb-1">{{ req['created_at'] }}</p>
+                        {% if req.get('message') %}
+                        <p class="mb-0">{{ req['message'] }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if req['status'] == 'pending' %}
+                        <form action="{{ url_for('network.respond_request', req_id=req['_id']) }}" method="post">
+                            <input type="hidden" name="action" value="accept">
+                            <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                        </form>
+                        <form action="{{ url_for('network.respond_request', req_id=req['_id']) }}" method="post">
+                            <input type="hidden" name="action" value="decline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                        </form>
+                        {% else %}
+                        <span class="badge {{ 'bg-success' if req['status'] == 'accepted' else 'bg-secondary' }}">{{ req['status']|title }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-secondary mb-4">No incoming requests yet.</p>
+        {% endif %}
+
+        <h3 class="mt-5 mb-3">Sent Requests</h3>
+        {% if outgoing %}
+            {% for req in outgoing %}
+            <div class="card bg-dark text-white border-secondary mb-3 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">To {{ req['to_user'] }} ({{ req['to_role'] }}) for {{ req['startup_name'] }}</h5>
+                        <p class="text-secondary small mb-0">{{ req['created_at'] }}{% if req.get('message') %} &middot; {{ req['message'] }}{% endif %}</p>
+                    </div>
+                    <span class="badge {{ 'bg-success' if req['status'] == 'accepted' else ('bg-warning text-dark' if req['status'] == 'pending' else 'bg-secondary') }}">{{ req['status']|title }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-secondary">No sent requests yet.</p>
+        {% endif %}
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
+
