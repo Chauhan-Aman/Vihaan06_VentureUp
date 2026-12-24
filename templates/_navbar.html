@@ -1,55 +1,60 @@
-    <!-- Navbar -->
-    <nav id="navbar">
-        <div class="container-add bb2sw">
-            <div id="logo">
-                <a href="{{ url_for('home') }}" style="display:flex;align-items:center;text-decoration:none;">
-                    <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up">
-                    <h2>Venture Up</h2>
-                </a>
-            </div>
-            <div class="menu-bar">
-                <ul class="nav-ul">
-                    <li class="nav-item active"><a class="primary-a" href="{{ url_for('home') }}">Home</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('startup.feed') }}">Blog</a>
-                        <div class="sub-menu-1">
-                            <ul>
-                                <li><a href="{{ url_for('startup.add_blog') }}">Create Blog</a></li>
-                                <li><a href="{{ url_for('startup.feed') }}">Feeds</a></li>
-                                <li><a href="{{ url_for('mentor.mentor_home') }}">Mentors</a></li>
-                                <li><a href="{{ url_for('network.investors_directory') }}">Investors</a></li>
-                                {% if current_user %}
-                                <li><a href="{{ url_for('network.requests_inbox') }}">Requests</a></li>
-                                {% endif %}
-                            </ul>
-                        </div>
+    <nav class="navbar navbar-expand-lg navbar-dark vu-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+                <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up" class="vu-brand-logo">
+                <span class="vu-brand-text">Venture Up</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vuNavbarContent"
+                aria-controls="vuNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="vuNavbarContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('mentor.mentor_home') }}">Mentors</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('network.investors_directory') }}">Investors</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="{{ url_for('startup.feed') }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Community
+                        </a>
+                        <ul class="dropdown-menu vu-dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('startup.feed') }}">Feeds</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('startup.add_blog') }}">Create Blog</a></li>
+                            {% if current_user and current_user['role'] == 'mentor' %}
+                            <li><a class="dropdown-item" href="{{ url_for('mentor.add_blog') }}">Create Mentor Post</a></li>
+                            {% endif %}
+                            {% if current_user %}
+                            <li><a class="dropdown-item" href="{{ url_for('network.requests_inbox') }}">Requests</a></li>
+                            {% endif %}
+                        </ul>
                     </li>
-                    <li class="nav-item"><a class="primary-a" href="{{ url_for('home') }}#About">About</a></li>
-                    <li class="nav-item"><a class="primary-a fixed" href="{{ url_for('home') }}#Contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#About">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#Contact">Contact</a></li>
                 </ul>
-            </div>
-            <ul class="notification-section">
-                <li>
-                    <a href="{{ url_for('network.requests_inbox') if current_user else url_for('startup.feed') }}" class="Bell-icon-a">
+
+                <div class="d-flex align-items-center gap-3">
+                    <a href="{{ url_for('network.requests_inbox') if current_user else url_for('startup.feed') }}"
+                       class="position-relative text-decoration-none" title="Notifications & Requests">
                         <img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="Notifications" class="Bell-icon">
                         {% if pending_requests_count %}
-                        <span class="badge bg-danger rounded-pill" style="position:relative;top:-10px;left:-6px;font-size:10px;">{{ pending_requests_count }}</span>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">{{ pending_requests_count }}</span>
                         {% endif %}
                     </a>
-                </li>
-            </ul>
-            <div class="login">
-                {% if current_user %}
-                    {% if not current_user_registered %}
-                        <a href="{{ url_for('auth.register') }}" id="Log-in">Setup</a>
+                    {% if current_user %}
+                        {% if not current_user_registered %}
+                            <a href="{{ url_for('auth.register') }}" class="nav-link px-2">Setup</a>
+                        {% else %}
+                            <a href="{{ url_for('profile') }}" class="nav-link px-2">{{ current_user['sub'] }}</a>
+                        {% endif %}
+                        <a href="{{ url_for('auth.logout') }}"><button type="button" class="Register">Log Out</button></a>
                     {% else %}
-                        <a href="{{ url_for('profile') }}" id="Log-in">{{ current_user['sub'] }}</a>
+                        <a href="{{ url_for('auth.login') }}" class="nav-link px-2">Log In</a>
+                        <a href="{{ url_for('auth.signup') }}"><button type="button" class="Register">Register</button></a>
                     {% endif %}
-                    <a href="{{ url_for('auth.logout') }}"><button class="Register">Log Out</button></a>
-                {% else %}
-                    <a href="{{ url_for('auth.login') }}" id="Log-in">Log In</a>
-                    <a href="{{ url_for('auth.signup') }}"><button class="Register">Register</button></a>
-                {% endif %}
+                </div>
             </div>
         </div>
     </nav>
+    {% include '_alerts.html' %}

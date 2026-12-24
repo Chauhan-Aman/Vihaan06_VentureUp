@@ -1,6 +1,6 @@
 from datetime import datetime
 import uuid
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 
 import models.auth_model as user_db
@@ -130,6 +130,7 @@ def add_blog():
     if not startup_db.add_blog(blog_data):
         return render_template('create_blog.html', company=company, err="Could not publish blog.")
 
+    flash("Blog post published!", "success")
     return redirect(url_for('startup.blog', blogid=blog_id))
 
 
@@ -183,4 +184,5 @@ def add_comment(blogid):
     text = (request.form.get('comment') or '').strip()
     if text:
         startup_db.add_blog_comment(blogid, user['sub'], text)
+        flash("Comment added.", "success")
     return redirect(url_for('startup.blog', blogid=blogid) + '#Comments')

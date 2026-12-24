@@ -3,15 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Investor Registration</title>
+    <title>Investor Registration - Venture Up</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
 </head>
 <body>
+<div class="form-header">
+    <a href="{{ url_for('home') }}">&larr; Back to Venture Up</a>
+    <a href="{{ url_for('auth.logout') }}">Log Out</a>
+</div>
 <form action="{{ url_for('auth.register') }}" method="post" enctype="multipart/form-data">
 
     <h1>Investor Info</h1>
     {% if err %}
-    <p style="color:#c0392b;text-align:center;">{{ err }}</p>
+    <div class="form-alert" role="alert">{{ err }}</div>
     {% endif %}
 
     <fieldset>

@@ -1,4 +1,4 @@
-from flask import Blueprint, make_response, redirect, render_template, request, url_for
+from flask import Blueprint, flash, make_response, redirect, render_template, request, url_for
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -42,6 +42,7 @@ def login():
             "role": user_data['role']
         }
         access_token = create_access_token(identity=payload)
+        flash(f"Welcome back, {username}!", "success")
         resp = make_response(redirect('/'))
         resp.set_cookie('access_token_cookie', access_token)
         print(f"{username} successfully logged-in")
@@ -56,6 +57,7 @@ def login():
 def logout():
     user = get_jwt_identity()
 
+    flash("You have been logged out.", "info")
     resp = make_response(redirect('/'))
     resp.set_cookie('access_token_cookie', '', expires=0)
 
@@ -99,6 +101,7 @@ def signup():
         "role": role
     }
     access_token = create_access_token(identity=payload)
+    flash("Account created! Complete your profile below.", "success")
     resp = make_response(redirect(url_for('auth.register')))
     resp.set_cookie('access_token_cookie', access_token)
     return resp
@@ -166,6 +169,7 @@ def register():
             return render_template('startup_form.html', user=user_data, err="Could not save startup profile.")
 
         user_db.mark_registered(user['sub'])
+        flash(f"{name} is now registered!", "success")
         return redirect(url_for('startup.startup_info', startupid=startup_id))
 
     if role == 'mentor':
@@ -190,6 +194,7 @@ def register():
 
         if not user_db.register_mentor(user['sub'], mentor_data):
             return render_template('mentor_form.html', user=user_data, err="Could not save mentor profile.")
+        flash("Mentor profile registered!", "success")
         return redirect(url_for('mentor.mentor_home'))
 
     investor_pfp = request.files.get('investor_pfp')
@@ -212,4 +217,5 @@ def register():
 
     if not user_db.register_investor(user['sub'], investor_data):
         return render_template('investor_form.html', user=user_data, err="Could not save investor profile.")
+    flash("Investor profile registered!", "success")
     return redirect('/')

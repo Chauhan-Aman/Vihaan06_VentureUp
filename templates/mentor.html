@@ -10,45 +10,41 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
 </head>
 
-<body>
+<body class="vu-body d-flex flex-column min-vh-100">
     {% include '_navbar.html' %}
 
-    <section class="container py-5 text-white">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>Mentors &amp; Insights</h1>
-            <div class="d-flex gap-2">
+    <section class="container py-5 flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <h1 class="h2 fw-bold mb-0">Mentors &amp; Insights</h1>
+            <div class="d-flex gap-2 flex-wrap">
                 <a href="{{ url_for('network.investors_directory') }}" class="btn btn-outline-light">Browse Investors</a>
                 {% if current_user and current_user['role'] == 'mentor' %}
-                <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-primary">Create Mentor Post</a>
+                <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-warning fw-semibold">Create Mentor Post</a>
                 {% endif %}
             </div>
         </div>
 
-        {% if request.args.get('msg') %}
-        <div class="alert alert-info">{{ request.args.get('msg') }}</div>
-        {% endif %}
-
-        <h3 class="mb-3">Registered Mentors</h3>
+        <h2 class="h4 fw-bold mb-3">Registered Mentors</h2>
         {% if mentors %}
             <div class="row g-4 mb-5">
             {% for m in mentors %}
                 <div class="col-md-6">
-                    <div class="card bg-dark text-white border-secondary p-3 h-100">
+                    <div class="vu-card vu-card-hover p-4 h-100 d-flex flex-column">
                         <div class="d-flex align-items-center gap-3 mb-3">
-                            <img src="{{ m.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ m['name'] }}" style="width:64px;height:64px;object-fit:cover;border-radius:50%;">
+                            <img src="{{ m.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ m['name'] }}" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--vu-gold);">
                             <div>
-                                <h4 class="mb-1">{{ m['name'] }}</h4>
+                                <h4 class="h5 fw-bold mb-1">{{ m['name'] }}</h4>
                                 {% if m.get('domain') %}
-                                <span class="badge bg-secondary">{{ m['domain'] }}</span>
+                                <span class="tag">{{ m['domain'] }}</span>
                                 {% endif %}
                             </div>
                         </div>
                         <div class="mb-3 d-flex gap-3">
                             {% if m.get('twitter') %}
-                            <a href="{{ m['twitter'] }}" target="_blank" class="link-info text-decoration-none">Twitter</a>
+                            <a href="{{ m['twitter'] }}" target="_blank" class="link-info text-decoration-none small">Twitter</a>
                             {% endif %}
                             {% if m.get('linkedin') %}
-                            <a href="{{ m['linkedin'] }}" target="_blank" class="link-info text-decoration-none">LinkedIn</a>
+                            <a href="{{ m['linkedin'] }}" target="_blank" class="link-info text-decoration-none small">LinkedIn</a>
                             {% endif %}
                         </div>
                         {% if current_user and current_user['role'] == 'startup' and current_user_registered %}
@@ -56,7 +52,7 @@
                             <input type="hidden" name="target_user" value="{{ m['_id'] }}">
                             <input type="hidden" name="next" value="{{ url_for('mentor.mentor_home') }}">
                             <div class="input-group">
-                                <input type="text" name="message" class="form-control form-control-sm" placeholder="Ask for mentorship...">
+                                <input type="text" name="message" class="form-control form-control-sm vu-input" placeholder="Ask for mentorship...">
                                 <button type="submit" class="btn btn-sm btn-primary">Request Mentorship</button>
                             </div>
                         </form>
@@ -66,22 +62,28 @@
             {% endfor %}
             </div>
         {% else %}
-            <p class="text-secondary mb-5">No registered mentors yet.</p>
+            <p class="vu-muted mb-5">No registered mentors yet.</p>
         {% endif %}
 
-        <h3 class="mb-3">Mentor Posts</h3>
+        <h2 class="h4 fw-bold mb-3">Mentor Posts</h2>
         {% if posts %}
+            <div class="d-flex flex-column gap-3">
             {% for post in posts %}
-            <div class="card bg-dark text-white border-secondary mb-3 p-3">
-                <h4>{{ post['title'] }}</h4>
-                <p class="text-secondary mb-2">By {{ post['creator'] }}</p>
-                <p class="mb-0">{{ post['content'] }}</p>
+            <div class="vu-card p-4">
+                <h4 class="h5 fw-bold mb-1">{{ post['title'] }}</h4>
+                <p class="vu-muted small mb-2">By {{ post['creator'] }}</p>
+                <p class="mb-0 vu-muted">{{ post['content'] }}</p>
             </div>
             {% endfor %}
+            </div>
         {% else %}
-            <p class="text-secondary">No public mentor posts yet.</p>
+            <p class="vu-muted">No public mentor posts yet.</p>
         {% endif %}
     </section>
+
+    <footer class="contact mt-auto">
+        <h6>&#169; Venture Up. All Rights Reserved</h6>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"

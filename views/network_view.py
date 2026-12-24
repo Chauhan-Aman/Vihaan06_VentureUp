@@ -1,5 +1,5 @@
 from urllib.parse import quote_plus
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
 import models.auth_model as user_db
@@ -76,6 +76,7 @@ def send_request():
             message=message,
         )
         msg = 'Request sent!' if ok else info
+        flash(msg, 'success' if ok else 'warning')
         sep = '&' if '?' in next_url else '?'
         return redirect(f"{next_url}{sep}msg={quote_plus(msg)}")
 
@@ -103,6 +104,7 @@ def send_request():
             message=message,
         )
         msg = 'Connection request sent!' if ok else info
+        flash(msg, 'success' if ok else 'warning')
         return redirect(url_for('network.requests_inbox', msg=msg))
 
     return redirect(next_url)
@@ -131,10 +133,12 @@ def respond_request(req_id):
         startup_db.add_connection(req_doc['startup_id'], partner_role, partner_user)
         user_db.add_client(partner_user, req_doc['startup_id'])
         conn_db.update_request_status(req_id, 'accepted')
+        flash('Connection accepted!', 'success')
         return redirect(url_for('network.requests_inbox', msg='Connection accepted.'))
 
     if action == 'decline':
         conn_db.update_request_status(req_id, 'declined')
+        flash('Request declined.', 'info')
         return redirect(url_for('network.requests_inbox', msg='Request declined.'))
 
     return redirect(url_for('network.requests_inbox'))
