@@ -10,202 +10,204 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
 </head>
 
-<body>
+<body class="vu-body">
 
-{% include '_navbar.html' %}
+    {% include '_navbar.html' %}
 
     <!-- Home -->
     <section id="home" class="text-white">
-        <div class="container-home">
-            <h1>The Future of Startups</h1>
-            <img src="{{ url_for('static', filename='img/Home-perks.png') }}" alt="" class="Home-perks-img">
-            <hr class="hr-1 text-white ">
-            <div class="perks-1 perks">
-                <h6>Access to investment opportunities</h6>
-                <p class="perks-p-size"> By providing a platform for investment in multiple startups, the company offers investors a diverse range of investment opportunities that they may not have access to otherwise.</p>
-            </div>
-            <hr class="hr-2 text-white">
-            <div class="perks-2 perks">
-                <h6>Reduced risk</h6>
-                <p class="perks-p-size"> By providing mentorship and support to startups, the company helps to reduce the risk associated with investing in early-stage ventures. This can help to increase investor confidence and attract more investment capital.</p>
-            </div>
-            <hr class="hr-3 text-white ">
-            <div class="perks-3 perks">
-                <h6>Access to valuable expertise</h6>
-                <p class="perks-p-size"> We have a team of experienced professionals who can provide valuable mentorship and advice to startups, helping them to navigate challenges and grow their businesses.
+        <div class="container py-5 text-center">
+            <h1 class="vu-hero-title mb-5">The Future of Startups</h1>
 
-                </p>
-            </div>
-            <hr class="hr-4 text-white ">
-            <div class="perks-4 perks">
-                <h6>Potential for high returns</h6>
-                <p class="perks-p-size"> Investing in early-stage startups can be high-risk, but it also has the potential for high returns. By investing in multiple startups, investors can increase their chances of hitting it big with a successful startup.</p>
-            </div>
-            <hr class="hr-5 text-white ">
-            <div class="perks-5 perks">
-                <h6>Social impact</h6>
-                <p class="perks-p-size"> By investing in startups that are working on socially responsible or environmentally sustainable projects, investors can have a positive impact on society and the planet.</p>
-            </div>
-            <hr class="hr-6 text-white ">
-            <div class="perks-6 perks">
-                <h6>Networking opportunities</h6>
-                <p class="perks-p-size"> We provide op.portunities for startups and investors to connect with each other and network, potentially leading to new partnerships, collaborations, and business opportunities.</p>
-            </div>
-            <hr class="hr-7 text-white ">
-            <div class="perks-7 perks">
-                <h6>Access to market insights</h6>
-                <p class="perks-p-size"> We have access to valuable market insights and data about the startups it works with, which can be useful for investors in making informed investment decisions.</p>
-            </div>
-            <hr class="hr-8 text-white ">
-            <div class="perks-8 perks">
-                <h6>Potential for innovation</h6>
-                <p class="perks-p-size"> By investing in startups that are working on cutting-edge technologies or innovative business models, investors can be at the forefront of new developments and trends in the industry.</p>
+            <div class="vu-perks-grid">
+                <div class="vu-perks-col">
+                    <div class="perks">
+                        <h6>Access to investment opportunities</h6>
+                        <p class="perks-p-size">By providing a platform for investment in multiple startups, the company offers investors a diverse range of investment opportunities they may not have access to otherwise.</p>
+                    </div>
+                    <div class="perks">
+                        <h6>Reduced risk</h6>
+                        <p class="perks-p-size">By providing mentorship and support to startups, the company helps reduce the risk associated with investing in early-stage ventures and builds investor confidence.</p>
+                    </div>
+                    <div class="perks">
+                        <h6>Access to valuable expertise</h6>
+                        <p class="perks-p-size">Experienced professionals provide valuable mentorship and advice to startups, helping them navigate challenges and grow sustainably.</p>
+                    </div>
+                    <div class="perks">
+                        <h6>Potential for high returns</h6>
+                        <p class="perks-p-size">Early-stage startups bring significant upside potential. Diversifying across multiple ventures increases the chance of backing a breakout company.</p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center">
+                    <img src="{{ url_for('static', filename='img/Home-perks.png') }}" alt="Startup ecosystem perks" class="Home-perks-img">
+                </div>
+
+                <div class="vu-perks-col">
+                    <div class="perks">
+                        <h6>Social impact</h6>
+                        <p class="perks-p-size">By investing in startups working on socially responsible or environmentally sustainable projects, investors drive positive real-world impact.</p>
+                    </div>
+                    <div class="perks">
+                        <h6>Networking opportunities</h6>
+                        <p class="perks-p-size">We provide opportunities for startups, mentors, and investors to connect, leading to new partnerships and collaborations.</p>
+                    </div>
+                    <div class="perks">
+                        <h6>Access to market insights</h6>
+                        <p class="perks-p-size">Explore startup updates, blogs, and sector trends to make better-informed strategic and investment decisions.</p>
+                    </div>
+                    <div class="perks">
+                        <h6>Potential for innovation</h6>
+                        <p class="perks-p-size">Back startups building cutting-edge technologies and innovative business models at the forefront of their industries.</p>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="About-home text-white" id="About">
-            <div class="container marketing About-home">
 
-                <hr class="featurette-divider">
-
-                <div class="row featurette a13">
-                    <div class="col-md-7 a-align a-pd">
-                        <h2 class="featurette-heading fw-normal lh-1 a-headings">Performance Analytics</h2>
-                        <p class="lead">Tools for tracking and analyzing startup performance, including metrics such as
-                            revenue, user growth, and customer satisfaction.</p>
-                    </div>
-                    <div class="col-md-5">
-                        <img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt="" class="About-img">
-                    </div>
+        <div class="container py-5" id="About">
+            <hr class="border-secondary mb-5">
+            <div class="row align-items-center g-4 mb-5">
+                <div class="col-lg-7 text-center text-lg-start">
+                    <h2 class="a-headings">Performance Analytics</h2>
+                    <p class="lead vu-muted">Tools for tracking and analyzing startup performance, including metrics such as revenue, user growth, and customer satisfaction.</p>
                 </div>
-
-                <hr class="featurette-divider">
-
-                <div class="row featurette a2">
-                    <div class="col-md-7 order-md-2 a-align a-mg">
-                        <h2 class="featurette-heading fw-normal lh-1 a-headings">Resources and Knowledge Sharing</h2>
-                        <p class="lead">A platform for sharing knowledge and resources related to entrepreneurship,
-                            innovation, and startup development.</p>
-                    </div>
-                    <div class="col-md-5 order-md-1 ">
-                        <img src="{{ url_for('static', filename='img/About2.jpg') }}" alt="" class="About-img">
-                    </div>
+                <div class="col-lg-5 text-center">
+                    <img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt="Performance Analytics" class="About-img">
                 </div>
+            </div>
 
-                <hr class="featurette-divider">
-
-                <div class="row featurette a13">
-                    <div class="col-md-7 a-align a-pd">
-                        <h2 class="featurette-heading fw-normal lh-1 a-headings">Collaborations</h2>
-                        <p class="lead">A suite of tools to facilitate collaboration between startups and
-                            mentors/investors.</p>
-                    </div>
-                    <div class="col-md-5">
-                        <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="" class="About-img">
-                    </div>
+            <hr class="border-secondary my-5">
+            <div class="row align-items-center g-4 mb-5">
+                <div class="col-lg-7 order-lg-2 text-center text-lg-start">
+                    <h2 class="a-headings">Resources and Knowledge Sharing</h2>
+                    <p class="lead vu-muted">A platform for sharing knowledge and resources related to entrepreneurship, innovation, and startup development.</p>
                 </div>
+                <div class="col-lg-5 order-lg-1 text-center">
+                    <img src="{{ url_for('static', filename='img/About2.jpg') }}" alt="Knowledge Sharing" class="About-img">
+                </div>
+            </div>
 
-                <hr class="featurette-divider">
-
-                <!-- /END THE FEATURETTES -->
-
+            <hr class="border-secondary my-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7 text-center text-lg-start">
+                    <h2 class="a-headings">Collaborations</h2>
+                    <p class="lead vu-muted">A suite of tools to facilitate collaboration between startups, mentors, and investors.</p>
+                </div>
+                <div class="col-lg-5 text-center">
+                    <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Collaborations" class="About-img">
+                </div>
             </div>
         </div>
 
         <div class="Major-Startups">
-            <h1 class="Major-stheading">Major Start-Ups</h1>
-            <div class="Major-stups-container">
-                <div class="row">
+            <div class="container">
+                <h1 class="Major-stheading">Major Start-Ups</h1>
+                <div class="row row-cols-1 row-cols-md-3 g-4">
                     {% if featured_startups %}
                         {% for s in featured_startups %}
-                        <div class="col-lg-4 text-center stup-cont {{ 'stup-mlr' if loop.index == 2 else '' }}">
-                            <img src="{{ s['logo'] }}" alt="{{ s['name'] }}" class="MStart-up-img">
-                            <h2 class="fw-normal">{{ s['name'] }}</h2>
-                            <p>{{ s['short_description'] }}</p>
-                            <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_info', startupid=s['_id']) }}">Learn More &raquo;</a></p>
+                        <div class="col">
+                            <div class="stup-cont text-center">
+                                <img src="{{ s['logo'] }}" alt="{{ s['name'] }}" class="MStart-up-img">
+                                <h2 class="h4 fw-semibold">{{ s['name'] }}</h2>
+                                <p class="vu-muted flex-grow-1">{{ s['short_description'] }}</p>
+                                <a class="btn btn-outline-info btn-sm mt-2" href="{{ url_for('startup.startup_info', startupid=s['_id']) }}">Learn More &raquo;</a>
+                            </div>
                         </div>
                         {% endfor %}
                     {% else %}
-                        <div class="col-lg-4 text-center stup-cont">
-                            <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="Startups" class="MStart-up-img">
-                            <h2 class="fw-normal">Explore Startups</h2>
-                            <p>Browse registered early-stage ventures across AI, Fintech, SaaS, and Healthcare.</p>
-                            <p><a class="btn btn-secondary" href="{{ url_for('startup.startup_home') }}">Explore &raquo;</a></p>
+                        <div class="col">
+                            <div class="stup-cont text-center">
+                                <img src="{{ url_for('static', filename='img/Company-logo.png') }}" alt="Startups" class="MStart-up-img">
+                                <h2 class="h4 fw-semibold">Explore Startups</h2>
+                                <p class="vu-muted flex-grow-1">Browse registered early-stage ventures across AI, Fintech, SaaS, and Healthcare.</p>
+                                <a class="btn btn-outline-info btn-sm mt-2" href="{{ url_for('startup.startup_home') }}">Explore &raquo;</a>
+                            </div>
                         </div>
-                        <div class="col-lg-4 text-center stup-cont stup-mlr">
-                            <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Mentors" class="MStart-up-img">
-                            <h2 class="fw-normal">Connect with Mentors</h2>
-                            <p>Collaborate with experienced operators and domain experts to accelerate growth.</p>
-                            <p><a class="btn btn-secondary" href="{{ url_for('mentor.mentor_home') }}">Browse Mentors &raquo;</a></p>
+                        <div class="col">
+                            <div class="stup-cont text-center">
+                                <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Mentors" class="MStart-up-img">
+                                <h2 class="h4 fw-semibold">Connect with Mentors</h2>
+                                <p class="vu-muted flex-grow-1">Collaborate with experienced operators and domain experts to accelerate growth.</p>
+                                <a class="btn btn-outline-info btn-sm mt-2" href="{{ url_for('mentor.mentor_home') }}">Browse Mentors &raquo;</a>
+                            </div>
                         </div>
-                        <div class="col-lg-4 text-center stup-cont">
-                            <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="Investors" class="MStart-up-img">
-                            <h2 class="fw-normal">Meet Investors</h2>
-                            <p>Pitch your startup directly to active angel investors and funds on VentureUp.</p>
-                            <p><a class="btn btn-secondary" href="{{ url_for('network.investors_directory') }}">Browse Investors &raquo;</a></p>
+                        <div class="col">
+                            <div class="stup-cont text-center">
+                                <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="Investors" class="MStart-up-img">
+                                <h2 class="h4 fw-semibold">Meet Investors</h2>
+                                <p class="vu-muted flex-grow-1">Pitch your startup directly to active angel investors and funds on VentureUp.</p>
+                                <a class="btn btn-outline-info btn-sm mt-2" href="{{ url_for('network.investors_directory') }}">Browse Investors &raquo;</a>
+                            </div>
                         </div>
                     {% endif %}
                 </div>
             </div>
         </div>
-        <div class="search-innov" >
-            <h1>Search New Innovations</h1>
-            <a href="{{ url_for('startup.startup_home') }}" target="_blank"><input type="text" class="Search-box-home" placeholder="Search Here"></a>
-        </div>
-        <div class="Contact-home" id="Contact">
-            <div class="Contact-Us-home text-black">
-                <h1 class="cu-h">Contact Us</h1>
-                <div class="left-para">
-                    <p>As an entrepreneurial observer, We perceive the future of startups to be a dynamic and unpredictable terrain, rife with opportunities and risks that challenge daring entrepreneurs.
-                    </p>
-                    <br>
-                    <hr>
-                    <div class="email-para">
-                        <h6>Venture Up</h6>
-                        <p>VentureUp@gmail.com</p>
-                    </div>
-                    <div class="Contact-Socials">
-                        <img src="{{ url_for('static', filename='img/fb.webp') }}" alt="" class="img-w invert">
-                        <img src="{{ url_for('static', filename='img/twitter.png') }}" alt="" class="img-w invert">
-                        <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="" class="img-w invert">
-                        <img src="{{ url_for('static', filename='img/insta.png') }}" alt="" class="img-w ">
-                    </div>
-                </div>
-                <div class="right-para">
-                    <p>Raj Soin Hall, Delhi Technological University, Block C pocket 9, Rohini-110042</p>
-                    <p class="mrg-p-hr">Phone: 1-800-XXX-XXXX</p>
-                    <hr>
-                </div>
+
+        <div class="container px-3">
+            <div class="search-innov">
+                <h1>Search New Innovations</h1>
+                <a href="{{ url_for('startup.startup_home') }}" class="text-decoration-none">
+                    <input type="text" class="Search-box-home" placeholder="Search Startups Here" readonly>
+                </a>
             </div>
-            <div class="Join-Mailing-list text-black">
-                <form action="{{ url_for('subscribe') }}" method="post">
-                    <h1>Join our Mailing list</h1>
-                    <label for="email-contact" class="Email-h">Email*</label>
-                    <br>
-                    <input type="email" name="email" id="email-contact" placeholder="Enter your Email" required>
-                    <button type="submit" class="btn-signup-h">Sign Up</button>
-                    {% if subscribed_status == 'ok' %}
-                    <p class="mt-2 text-success fw-bold">Subscribed successfully!</p>
-                    {% elif subscribed_status == 'exists' %}
-                    <p class="mt-2 text-primary fw-bold">You are already subscribed.</p>
-                    {% elif subscribed_status == 'invalid' %}
-                    <p class="mt-2 text-danger fw-bold">Please enter a valid email address.</p>
-                    {% endif %}
-                </form>
+        </div>
+
+        <div class="container py-4" id="Contact">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="Contact-Us-home">
+                        <h2 class="h1 mb-4">Contact Us</h2>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <p class="vu-muted">As entrepreneurial observers, we see the future of startups as a dynamic terrain of opportunities and bold execution.</p>
+                                <hr class="border-secondary">
+                                <h6>Venture Up</h6>
+                                <p class="vu-muted mb-3">VentureUp@gmail.com</p>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <img src="{{ url_for('static', filename='img/fb.webp') }}" alt="Facebook" class="img-w invert">
+                                    <img src="{{ url_for('static', filename='img/twitter.png') }}" alt="Twitter" class="img-w invert">
+                                    <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn" class="img-w invert">
+                                    <img src="{{ url_for('static', filename='img/insta.png') }}" alt="Instagram" class="img-w">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <p>Raj Soin Hall, Delhi Technological University, Block C pocket 9, Rohini-110042</p>
+                                <p class="vu-muted">Phone: 1-800-XXX-XXXX</p>
+                                <hr class="border-secondary">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="Join-Mailing-list d-flex flex-column justify-content-center">
+                        <form action="{{ url_for('subscribe') }}" method="post">
+                            <h2 class="h2 mb-3">Join our Mailing list</h2>
+                            <label for="email-contact" class="form-label vu-muted">Email*</label>
+                            <input type="email" name="email" id="email-contact" class="form-control vu-input mb-3" placeholder="Enter your Email" required>
+                            <button type="submit" class="btn btn-warning fw-semibold w-100">Sign Up</button>
+                            {% if subscribed_status == 'ok' %}
+                            <p class="mt-3 mb-0 text-success fw-semibold">Subscribed successfully!</p>
+                            {% elif subscribed_status == 'exists' %}
+                            <p class="mt-3 mb-0 text-info fw-semibold">You are already subscribed.</p>
+                            {% elif subscribed_status == 'invalid' %}
+                            <p class="mt-3 mb-0 text-danger fw-semibold">Please enter a valid email address.</p>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <a href="#" class="Back-To-Top">&#8679</a>
+    <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
 
-    <!-- Script -->
+    <footer class="contact">
+        <h6>&#169; Venture Up. All Rights Reserved</h6>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.7/dist/umd/popper.min.js"
-        integrity="sha384-zYPOMqeu1DAVkHiLqWBUTcbYfZ8osu1Nd6Z89ify25QV9guujx43ITvfi12/QExE"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.min.js"
-        integrity="sha384-Y4oOpwW3duJdCWv5ly8SCFYWqFDsfob/3GkgExXKV4idmbt98QcxXYs9UoXAB7BZ"
         crossorigin="anonymous"></script>
 </body>
 

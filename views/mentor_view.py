@@ -1,5 +1,5 @@
 import uuid
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
 import models.auth_model as user_db
@@ -20,6 +20,7 @@ def mentor_home():
 def add_blog():
     user = get_jwt_identity()
     if user.get('role') != 'mentor':
+        flash("Only mentor accounts can publish mentor posts.", "warning")
         return redirect('/')
 
     if request.method == 'GET':
@@ -42,4 +43,5 @@ def add_blog():
     if not mentor_db.add_post(post_data):
         return render_template('add_blog.html', user=user, err="Could not save post.")
 
+    flash("Mentor post published!", "success")
     return redirect(url_for('mentor.mentor_home'))

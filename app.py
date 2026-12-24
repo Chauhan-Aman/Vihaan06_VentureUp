@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from flask import Flask, make_response, redirect, render_template, request, url_for
+from flask import Flask, flash, make_response, redirect, render_template, request, url_for
 from flask_jwt_extended import (
     JWTManager,
     get_jwt_identity,
@@ -29,11 +29,13 @@ jwt = JWTManager(app)
 
 @jwt.unauthorized_loader
 def custom_unauthorized_response(_err):
+    flash('Please log in to continue.', 'warning')
     return redirect(url_for('auth.login'))
 
 
 @jwt.expired_token_loader
 def custom_expired_token_response(jwt_header, jwt_payload):
+    flash('Your session expired. Please log in again.', 'warning')
     resp = make_response(redirect(url_for('auth.login')))
     resp.set_cookie('access_token_cookie', '', expires=0)
     return resp
@@ -41,9 +43,20 @@ def custom_expired_token_response(jwt_header, jwt_payload):
 
 @jwt.invalid_token_loader
 def custom_invalid_token_response(_err):
+    flash('Invalid session token. Please log in again.', 'warning')
     resp = make_response(redirect(url_for('auth.login')))
     resp.set_cookie('access_token_cookie', '', expires=0)
     return resp
+
+
+@app.errorhandler(404)
+def page_not_found(_err):
+    return render_template('404.html'), 404
+
+
+@app.errorhandler(500)
+def internal_server_error(_err):
+    return render_template('500.html'), 500
 
 
 @app.context_processor
@@ -82,10 +95,19 @@ def home():
 def subscribe():
     email = (request.form.get('email') or '').strip().lower()
     if not email or '@' not in email or '.' not in email.split('@')[-1]:
+        flash('Please enter a valid email address.', 'danger')
         return redirect(url_for('home', subscribed='invalid') + '#Contact')
 
     ok, already = user_db.add_subscriber(email)
-    status = 'exists' if (ok and already) else ('ok' if ok else 'invalid')
+    if ok and already:
+        flash('You are already subscribed to the mailing list.', 'info')
+        status = 'exists'
+    elif ok:
+        flash('Subscribed to VentureUp updates!', 'success')
+        status = 'ok'
+    else:
+        flash('Could not subscribe right now.', 'danger')
+        status = 'invalid'
     return redirect(url_for('home', subscribed=status) + '#Contact')
 
 

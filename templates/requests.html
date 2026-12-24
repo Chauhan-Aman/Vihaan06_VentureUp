@@ -10,30 +10,27 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
 </head>
 
-<body>
+<body class="vu-body d-flex flex-column min-vh-100">
     {% include '_navbar.html' %}
 
-    <section class="container py-5 text-white">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>Connection Requests</h1>
+    <section class="container py-5 flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <h1 class="h2 fw-bold mb-0">Connection Requests</h1>
             <a href="{{ url_for('profile') }}" class="btn btn-outline-light">Back to Profile</a>
         </div>
 
-        {% if status_msg %}
-        <div class="alert alert-info">{{ status_msg }}</div>
-        {% endif %}
-
-        <h3 class="mb-3">Incoming Requests</h3>
+        <h2 class="h4 fw-bold mb-3">Incoming Requests</h2>
         {% if incoming %}
+            <div class="d-flex flex-column gap-3 mb-5">
             {% for req in incoming %}
-            <div class="card bg-dark text-white border-secondary mb-3 p-3">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div class="vu-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
                     <div>
                         <h5 class="mb-1">
                             {{ req['from_user'] }} ({{ req['from_role'] }}) &rarr;
-                            <a href="{{ url_for('startup.startup_info', startupid=req['startup_id']) }}" class="link-info">{{ req['startup_name'] }}</a>
+                            <a href="{{ url_for('startup.startup_info', startupid=req['startup_id']) }}" class="link-info text-decoration-none">{{ req['startup_name'] }}</a>
                         </h5>
-                        <p class="text-secondary small mb-1">{{ req['created_at'] }}</p>
+                        <p class="vu-muted small mb-1">{{ req['created_at'] }}</p>
                         {% if req.get('message') %}
                         <p class="mb-0">{{ req['message'] }}</p>
                         {% endif %}
@@ -55,27 +52,34 @@
                 </div>
             </div>
             {% endfor %}
+            </div>
         {% else %}
-            <p class="text-secondary mb-4">No incoming requests yet.</p>
+            <p class="vu-muted mb-5">No incoming requests yet.</p>
         {% endif %}
 
-        <h3 class="mt-5 mb-3">Sent Requests</h3>
+        <h2 class="h4 fw-bold mb-3">Sent Requests</h2>
         {% if outgoing %}
+            <div class="d-flex flex-column gap-3">
             {% for req in outgoing %}
-            <div class="card bg-dark text-white border-secondary mb-3 p-3">
-                <div class="d-flex justify-content-between align-items-center">
+            <div class="vu-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
                         <h5 class="mb-1">To {{ req['to_user'] }} ({{ req['to_role'] }}) for {{ req['startup_name'] }}</h5>
-                        <p class="text-secondary small mb-0">{{ req['created_at'] }}{% if req.get('message') %} &middot; {{ req['message'] }}{% endif %}</p>
+                        <p class="vu-muted small mb-0">{{ req['created_at'] }}{% if req.get('message') %} &middot; {{ req['message'] }}{% endif %}</p>
                     </div>
                     <span class="badge {{ 'bg-success' if req['status'] == 'accepted' else ('bg-warning text-dark' if req['status'] == 'pending' else 'bg-secondary') }}">{{ req['status']|title }}</span>
                 </div>
             </div>
             {% endfor %}
+            </div>
         {% else %}
-            <p class="text-secondary">No sent requests yet.</p>
+            <p class="vu-muted">No sent requests yet.</p>
         {% endif %}
     </section>
+
+    <footer class="contact mt-auto">
+        <h6>&#169; Venture Up. All Rights Reserved</h6>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
@@ -83,4 +87,3 @@
 </body>
 
 </html>
-
