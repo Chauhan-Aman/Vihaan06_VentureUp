@@ -34,6 +34,16 @@ def get_startup(name=False, founder=False):
     return None
 
 
+def update_startup(startup_id, fields):
+    """Update editable startup fields."""
+    try:
+        startup_collection.update_one({"_id": startup_id}, {"$set": fields})
+        return True
+    except Exception as e:
+        print(f"Error/update_startup: {e}")
+        return False
+
+
 def add_connection(startup_id, role, username):
     """Add an accepted mentor or investor username to a startup document."""
     field = "mentors" if role == "mentor" else "investors"
@@ -49,9 +59,11 @@ def add_connection(startup_id, role, username):
 
 
 def get_blogs(company_id):
-    """Return blogs written by a startup."""
+    """Return blogs written by a startup ordered newest first."""
     try:
-        return list(blog_collection.find({"company": company_id}))
+        blogs = list(blog_collection.find({"company": company_id}))
+        blogs.reverse()
+        return blogs
     except Exception as e:
         print(f"Error/get_blogs: {e}")
         return []
@@ -91,6 +103,16 @@ def get_blog(blogid):
     except Exception as e:
         print(f"Error/get_blog: {e}")
         return None
+
+
+def delete_blog(blogid, company_id):
+    """Delete a blog post owned by company_id."""
+    try:
+        res = blog_collection.delete_one({"_id": blogid, "company": company_id})
+        return res.deleted_count > 0
+    except Exception as e:
+        print(f"Error/delete_blog: {e}")
+        return False
 
 
 def increment_blog_views(blogid):
@@ -134,9 +156,11 @@ def add_blog_comment(blogid, author, text):
 
 
 def get_startups():
-    """Return all registered startups."""
+    """Return all registered startups ordered newest first."""
     try:
-        return list(startup_collection.find({}))
+        startups = list(startup_collection.find({}))
+        startups.reverse()
+        return startups
     except Exception as e:
         print(f"Error/get_startups: {e}")
         return []

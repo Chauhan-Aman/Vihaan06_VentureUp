@@ -1,0 +1,25 @@
+{% set ep = request.endpoint or '' %}
+<div class="vu-subnav py-2">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <a href="{{ url_for('startup.startup_home') }}" class="vu-subnav-link {{ 'active' if ep in ['startup.startup_home', 'startup.startup_info'] else '' }}">Startups</a>
+            <a href="{{ url_for('mentor.mentor_home') }}" class="vu-subnav-link {{ 'active' if ep == 'mentor.mentor_home' else '' }}">Mentors</a>
+            <a href="{{ url_for('network.investors_directory') }}" class="vu-subnav-link {{ 'active' if ep == 'network.investors_directory' else '' }}">Investors</a>
+            <a href="{{ url_for('startup.feed') }}" class="vu-subnav-link {{ 'active' if ep in ['startup.feed', 'startup.blog'] else '' }}">Community Feeds</a>
+            {% if current_user %}
+            <a href="{{ url_for('profile') }}" class="vu-subnav-link {{ 'active' if ep in ['profile', 'edit_profile'] else '' }}">My Dashboard</a>
+            <a href="{{ url_for('network.requests_inbox') }}" class="vu-subnav-link {{ 'active' if ep == 'network.requests_inbox' else '' }}">
+                Requests{% if pending_requests_count %} <span class="badge bg-danger rounded-pill ms-1">{{ pending_requests_count }}</span>{% endif %}
+            </a>
+            {% endif %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if current_user and current_user['role'] == 'mentor' %}
+            <a href="{{ url_for('mentor.add_blog') }}" class="vu-subnav-link {{ 'active' if ep == 'mentor.add_blog' else '' }}">+ Mentor Post</a>
+            {% elif current_user and current_user['role'] == 'startup' and current_user_registered %}
+            <a href="{{ url_for('startup.add_blog') }}" class="vu-subnav-link {{ 'active' if ep == 'startup.add_blog' else '' }}">+ Write Blog</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+

@@ -12,91 +12,74 @@
 
 <body class="vu-body d-flex flex-column min-vh-100">
     {% include '_navbar.html' %}
+    {% include '_subnav.html' %}
 
     <section id="StartUP-Directory" class="container py-5 flex-grow-1">
-        <div class="mb-4">
-            <h1 class="display-5 fw-bold mb-2">Startup Directory</h1>
-            <p class="vu-muted mb-0">Discover startups across industries and domains on VentureUp.</p>
+        <div class="vu-page-hero">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+                <div>
+                    <span class="badge vu-badge-gold mb-2">VentureUp Directory</span>
+                    <h1 class="display-6 fw-bold mb-1">Startup Directory</h1>
+                    <p class="vu-muted mb-0" id="directory-count">
+                        Showing {{ startups|length }} of {{ total_startups|default(startups|length) }} startups
+                    </p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('mentor.mentor_home') }}" class="btn btn-outline-light btn-sm">Mentors</a>
+                    <a href="{{ url_for('network.investors_directory') }}" class="btn btn-outline-light btn-sm">Investors</a>
+                    <a href="{{ url_for('startup.feed') }}" class="btn btn-outline-info btn-sm">Community Feed</a>
+                </div>
+            </div>
         </div>
 
         {% set industries = [
             'B2B Software and Services',
-            'Education',
-            'Consumer',
+            'Artificial Intelligence',
             'Financial Technology',
             'Healthcare',
-            'Real Estate and Construction'
-        ] %}
-        {% set tags = [
-            'Crypto / Web3',
-            'SaaS',
-            'B2B',
-            'Fintech',
-            'Developer Tools',
-            'Marketplace',
-            'Artificial Intelligence',
+            'Education',
+            'Consumer',
             'E-commerce',
-            'Machine Learning',
-            'Analytics',
-            'Climate',
-            'Payments',
-            'API',
-            'Open Source',
-            'Health Tech',
-            'Biotech',
-            'AI',
-            'Logistics',
-            'Hardware',
-            'Gaming',
-            'Security',
-            'Robotics',
-            'IoT'
+            'SaaS',
+            'Real Estate and Construction'
         ] %}
 
         <div class="row g-4">
             <aside class="col-lg-3">
                 <div class="Interest-Tags">
-                    <h5 class="mb-3">Industry</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Domain Filter</h5>
+                        <button type="button" id="reset-filters" class="btn btn-link btn-sm text-info p-0 text-decoration-none">Reset</button>
+                    </div>
                     <div class="form-check mb-2">
-                        <input class="form-check-input domain-filter" type="checkbox" value="all" id="industry-all" checked>
+                        <input class="form-check-input domain-filter" type="checkbox" value="all" id="industry-all" {{ 'checked' if not selected_domain or selected_domain == 'all' else '' }}>
                         <label class="form-check-label" for="industry-all">All industries</label>
                     </div>
                     {% for ind in industries %}
                     <div class="form-check mb-2">
-                        <input class="form-check-input domain-filter" type="checkbox" value="{{ ind|lower }}" id="industry-{{ loop.index }}">
+                        <input class="form-check-input domain-filter" type="checkbox" value="{{ ind|lower }}" id="industry-{{ loop.index }}" {{ 'checked' if selected_domain == ind|lower else '' }}>
                         <label class="form-check-label" for="industry-{{ loop.index }}">{{ ind }}</label>
                     </div>
                     {% endfor %}
-
-                    <h5 class="mt-4 mb-3">Tags</h5>
-                    <div class="form-check mb-2">
-                        <input class="form-check-input domain-filter" type="checkbox" value="all" id="tag-all" checked>
-                        <label class="form-check-label" for="tag-all">All Tags</label>
-                    </div>
-                    {% for tag in tags[:7] %}
-                    <div class="form-check mb-2">
-                        <input class="form-check-input domain-filter" type="checkbox" value="{{ tag|lower }}" id="tag-{{ loop.index }}">
-                        <label class="form-check-label" for="tag-{{ loop.index }}">{{ tag }}</label>
-                    </div>
-                    {% endfor %}
-                    <details class="mt-2">
-                        <summary class="text-info" style="cursor:pointer;">See all options</summary>
-                        <div class="mt-2">
-                        {% for tag in tags[7:] %}
-                        <div class="form-check mb-2">
-                            <input class="form-check-input domain-filter" type="checkbox" value="{{ tag|lower }}" id="tag-more-{{ loop.index }}">
-                            <label class="form-check-label" for="tag-more-{{ loop.index }}">{{ tag }}</label>
-                        </div>
-                        {% endfor %}
-                        </div>
-                    </details>
                 </div>
             </aside>
 
             <div class="col-lg-9">
-                <div class="mb-4">
-                    <input type="text" id="startup-search" class="form-control form-control-lg vu-input" placeholder="Search for companies by name or description...">
-                </div>
+                <form method="get" action="{{ url_for('startup.startup_home') }}" class="row g-2 mb-4">
+                    <div class="col-sm-7">
+                        <input type="text" id="startup-search" name="q" value="{{ search_query|default('') }}" class="form-control vu-input" placeholder="Search by name, domain, location, or pitch...">
+                    </div>
+                    <div class="col-sm-3">
+                        <select name="sort" class="form-select vu-input" onchange="this.form.submit()">
+                            <option value="newest" {{ 'selected' if sort_by == 'newest' else '' }}>Newest</option>
+                            <option value="connected" {{ 'selected' if sort_by == 'connected' else '' }}>Most Connected</option>
+                            <option value="az" {{ 'selected' if sort_by == 'az' else '' }}>A - Z</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-2 d-grid">
+                        <button type="submit" class="btn btn-warning fw-semibold">Filter</button>
+                    </div>
+                </form>
 
                 <div class="d-flex flex-column gap-3" id="companies-directory">
                     {% if startups %}
@@ -104,26 +87,49 @@
                         <div class="company-container-Directory vu-card vu-card-hover p-3 p-md-4"
                              data-name="{{ (startup.get('name') or '')|lower }}"
                              data-desc="{{ (startup.get('short_description') or '')|lower }}"
+                             data-location="{{ (startup.get('location') or '')|lower }}"
                              data-domain="{{ (startup.get('domain') or '')|lower }}">
                             <div class="d-flex align-items-start gap-3 flex-wrap flex-sm-nowrap">
                                 <img class="company-logo-img" src="{{ startup['logo'] }}" alt="{{ startup['name'] }}">
                                 <div class="flex-grow-1">
-                                    <a href="{{ url_for('startup.startup_info', startupid=startup['_id']) }}" class="text-decoration-none text-white">
-                                        <h3 class="h4 fw-bold mb-1">{{ startup['name'] }}</h3>
-                                    </a>
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                        <a href="{{ url_for('startup.startup_info', startupid=startup['_id']) }}" class="text-decoration-none text-white">
+                                            <h3 class="h4 fw-bold mb-1">{{ startup['name'] }}</h3>
+                                        </a>
+                                        <div class="d-flex gap-2 small vu-muted">
+                                            <span>{{ startup.get('blog_count', 0) }} blogs</span>
+                                            <span>&middot; {{ startup.get('partner_count', 0) }} partners</span>
+                                        </div>
+                                    </div>
                                     <p class="vu-muted mb-2">{{ startup['short_description'] }}</p>
-                                    {% if startup.get('domain') %}
-                                    <span class="tag">{{ startup['domain'] }}</span>
-                                    {% endif %}
+                                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                                        {% if startup.get('domain') %}
+                                        <span class="tag">{{ startup['domain'] }}</span>
+                                        {% endif %}
+                                        {% if startup.get('location') %}
+                                        <span class="badge bg-dark border border-secondary">{{ startup['location'] }}</span>
+                                        {% endif %}
+                                        {% if startup.get('team_size') %}
+                                        <span class="badge bg-dark border border-secondary">Team: {{ startup['team_size'] }}</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                         {% endfor %}
+                        <div id="no-filter-matches" class="vu-card p-4 text-center" style="display:none;">
+                            <h3 class="h5 mb-2">No startups match your current filters</h3>
+                            <p class="vu-muted mb-3">Try clearing your search query or domain selection.</p>
+                            <button type="button" id="clear-empty-btn" class="btn btn-outline-info btn-sm">Clear Filters</button>
+                        </div>
                     {% else %}
                         <div class="vu-card p-4 text-center">
-                            <h3 class="h5 mb-2">No startups registered yet</h3>
-                            <p class="vu-muted mb-3">Sign up as a startup and complete registration to appear in the directory.</p>
-                            <a href="{{ url_for('auth.signup') }}" class="btn btn-warning fw-semibold">Register Your Startup</a>
+                            <h3 class="h5 mb-2">No startups found</h3>
+                            <p class="vu-muted mb-3">No registered startups match right now, or none have been added yet.</p>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ url_for('startup.startup_home') }}" class="btn btn-outline-light btn-sm">Reset Search</a>
+                                <a href="{{ url_for('auth.signup') }}" class="btn btn-warning fw-semibold btn-sm">Register Your Startup</a>
+                            </div>
                         </div>
                     {% endif %}
                 </div>
@@ -133,15 +139,16 @@
 
     <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
 
-    <footer class="contact mt-auto">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    {% include '_footer.html' %}
 
     <script>
         (function () {
             const searchInput = document.getElementById('startup-search');
             const checkboxes = Array.from(document.querySelectorAll('.domain-filter'));
             const cards = Array.from(document.querySelectorAll('.company-container-Directory[data-name]'));
+            const countLabel = document.getElementById('directory-count');
+            const emptyBox = document.getElementById('no-filter-matches');
+            const totalCount = {{ total_startups|default(startups|length) }};
 
             function filterCards() {
                 const q = (searchInput.value || '').trim().toLowerCase();
@@ -149,24 +156,48 @@
                     .filter((cb) => cb.checked && cb.value !== 'all')
                     .map((cb) => cb.value);
 
+                let visible = 0;
                 cards.forEach((card) => {
-                    const textMatch = !q || card.dataset.name.includes(q) || card.dataset.desc.includes(q);
+                    const textMatch = !q
+                        || card.dataset.name.includes(q)
+                        || card.dataset.desc.includes(q)
+                        || card.dataset.location.includes(q)
+                        || card.dataset.domain.includes(q);
                     const domainMatch = activeDomains.length === 0 || activeDomains.includes(card.dataset.domain);
-                    card.style.display = textMatch && domainMatch ? 'block' : 'none';
+                    const show = textMatch && domainMatch;
+                    card.style.display = show ? 'block' : 'none';
+                    if (show) visible += 1;
                 });
+
+                if (countLabel && cards.length > 0) {
+                    countLabel.textContent = `Showing ${visible} of ${totalCount} startups`;
+                }
+                if (emptyBox) {
+                    emptyBox.style.display = visible === 0 && cards.length > 0 ? 'block' : 'none';
+                }
             }
 
-            if (searchInput) {
-                searchInput.addEventListener('input', filterCards);
+            function resetAll() {
+                if (searchInput) searchInput.value = '';
+                checkboxes.forEach((cb) => { cb.checked = cb.value === 'all'; });
+                filterCards();
             }
+
+            if (searchInput) searchInput.addEventListener('input', filterCards);
             checkboxes.forEach((cb) => {
                 cb.addEventListener('change', () => {
-                    if (cb.value !== 'all' && cb.checked) {
+                    if (cb.value === 'all' && cb.checked) {
+                        checkboxes.filter((x) => x.value !== 'all').forEach((x) => { x.checked = false; });
+                    } else if (cb.value !== 'all' && cb.checked) {
                         checkboxes.filter((x) => x.value === 'all').forEach((x) => { x.checked = false; });
                     }
                     filterCards();
                 });
             });
+            const resetBtn = document.getElementById('reset-filters');
+            const clearBtn = document.getElementById('clear-empty-btn');
+            if (resetBtn) resetBtn.addEventListener('click', resetAll);
+            if (clearBtn) clearBtn.addEventListener('click', resetAll);
         })();
     </script>
 

@@ -1,6 +1,6 @@
 from urllib.parse import quote_plus
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
-from flask_jwt_extended import get_jwt_identity, jwt_required
+from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
 
 import models.auth_model as user_db
 import models.connection_model as conn_db
@@ -17,8 +17,35 @@ def _safe_next_url(candidate: str | None, fallback: str) -> str:
 
 @network.route('/investors')
 def investors_directory():
+    q = (request.args.get('q') or '').strip().lower()
+    domain = (request.args.get('domain') or '').strip().lower()
     investors = user_db.get_users_by_role('investor', registered_only=True)
-    return render_template('investors.html', investors=investors)
+    if q:
+        investors = [
+            inv for inv in investors
+            if q in (inv.get('name') or '').lower() or q in (inv.get('domain') or '').lower()
+        ]
+    if domain and domain != 'all':
+        investors = [inv for inv in investors if (inv.get('domain') or '').lower() == domain]
+
+    connected_partners = set()
+    try:
+        verify_jwt_in_request(optional=True, locations='cookies')
+        ident = get_jwt_identity()
+        if ident and isinstance(ident, dict) and ident.get('role') == 'startup':
+            my_startup = startup_db.get_startup(founder=ident.get('sub'))
+            if my_startup:
+                connected_partners = set(my_startup.get('investors') or [])
+    except Exception:
+        connected_partners = set()
+
+    return render_template(
+        'investors.html',
+        investors=investors,
+        connected_partners=connected_partners,
+        search_query=request.args.get('q', ''),
+        selected_domain=domain,
+    )
 
 
 @network.route('/requests')
@@ -33,12 +60,22 @@ def requests_inbox():
 
     incoming = conn_db.get_incoming_requests(user['sub'])
     outgoing = conn_db.get_outgoing_requests(user['sub'])
+    startup_logos = {s['_id']: s.get('logo') for s in startup_db.get_startups()}
+    for req_list in (incoming, outgoing):
+        for r in req_list:
+            r['startup_logo'] = startup_logos.get(r.get('startup_id'))
+    req_stats = {
+        "pending": sum(1 for r in incoming if r.get('status') == 'pending'),
+        "accepted": sum(1 for r in incoming + outgoing if r.get('status') == 'accepted'),
+        "sent": len(outgoing),
+    }
     status_msg = request.args.get('msg')
     return render_template(
         'requests.html',
         user=user_data,
         incoming=incoming,
         outgoing=outgoing,
+        req_stats=req_stats,
         status_msg=status_msg,
     )
 

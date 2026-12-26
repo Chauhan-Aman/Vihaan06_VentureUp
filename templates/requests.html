@@ -12,12 +12,27 @@
 
 <body class="vu-body d-flex flex-column min-vh-100">
     {% include '_navbar.html' %}
+    {% include '_subnav.html' %}
 
-    <section class="container py-5 flex-grow-1">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <h1 class="h2 fw-bold mb-0">Connection Requests</h1>
-            <a href="{{ url_for('profile') }}" class="btn btn-outline-light">Back to Profile</a>
+    <section class="vu-section-network container py-5 flex-grow-1">
+        <div class="vu-page-hero">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge vu-badge-gold mb-2">Collaboration Inbox</span>
+                    <h1 class="h2 fw-bold mb-1">Connection Requests</h1>
+                    <p class="vu-muted mb-0">Review incoming mentorship/investment requests and track sent pitches.</p>
+                </div>
+                <a href="{{ url_for('profile') }}" class="btn btn-outline-light">Back to Dashboard</a>
+            </div>
         </div>
+
+        {% if req_stats %}
+        <div class="row row-cols-3 g-3 mb-4">
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ req_stats['pending'] }}</div><div class="small vu-muted">Pending Incoming</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ req_stats['accepted'] }}</div><div class="small vu-muted">Accepted Connections</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ req_stats['sent'] }}</div><div class="small vu-muted">Sent Requests</div></div></div>
+        </div>
+        {% endif %}
 
         <h2 class="h4 fw-bold mb-3">Incoming Requests</h2>
         {% if incoming %}
@@ -25,15 +40,18 @@
             {% for req in incoming %}
             <div class="vu-card p-3 p-md-4">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-                    <div>
-                        <h5 class="mb-1">
-                            {{ req['from_user'] }} ({{ req['from_role'] }}) &rarr;
-                            <a href="{{ url_for('startup.startup_info', startupid=req['startup_id']) }}" class="link-info text-decoration-none">{{ req['startup_name'] }}</a>
-                        </h5>
-                        <p class="vu-muted small mb-1">{{ req['created_at'] }}</p>
-                        {% if req.get('message') %}
-                        <p class="mb-0">{{ req['message'] }}</p>
-                        {% endif %}
+                    <div class="d-flex align-items-start gap-3">
+                        <img src="{{ req.get('startup_logo') or url_for('static', filename='img/Company-logo.png') }}" alt="{{ req['startup_name'] }}" class="Profile-Work-Logo">
+                        <div>
+                            <h5 class="mb-1">
+                                {{ req['from_user'] }} ({{ req['from_role'] }}) &rarr;
+                                <a href="{{ url_for('startup.startup_info', startupid=req['startup_id']) }}" class="link-info text-decoration-none">{{ req['startup_name'] }}</a>
+                            </h5>
+                            <p class="vu-muted small mb-1">{{ req['created_at'] }}</p>
+                            {% if req.get('message') %}
+                            <p class="mb-0">{{ req['message'] }}</p>
+                            {% endif %}
+                        </div>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         {% if req['status'] == 'pending' %}
@@ -54,7 +72,9 @@
             {% endfor %}
             </div>
         {% else %}
-            <p class="vu-muted mb-5">No incoming requests yet.</p>
+            <div class="vu-card p-4 text-center mb-5">
+                <p class="vu-muted mb-0">No incoming requests yet.</p>
+            </div>
         {% endif %}
 
         <h2 class="h4 fw-bold mb-3">Sent Requests</h2>
@@ -63,9 +83,12 @@
             {% for req in outgoing %}
             <div class="vu-card p-3 p-md-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <h5 class="mb-1">To {{ req['to_user'] }} ({{ req['to_role'] }}) for {{ req['startup_name'] }}</h5>
-                        <p class="vu-muted small mb-0">{{ req['created_at'] }}{% if req.get('message') %} &middot; {{ req['message'] }}{% endif %}</p>
+                    <div class="d-flex align-items-center gap-3">
+                        <img src="{{ req.get('startup_logo') or url_for('static', filename='img/Company-logo.png') }}" alt="{{ req['startup_name'] }}" class="Profile-Work-Logo">
+                        <div>
+                            <h5 class="mb-1">To {{ req['to_user'] }} ({{ req['to_role'] }}) for {{ req['startup_name'] }}</h5>
+                            <p class="vu-muted small mb-0">{{ req['created_at'] }}{% if req.get('message') %} &middot; {{ req['message'] }}{% endif %}</p>
+                        </div>
                     </div>
                     <span class="badge {{ 'bg-success' if req['status'] == 'accepted' else ('bg-warning text-dark' if req['status'] == 'pending' else 'bg-secondary') }}">{{ req['status']|title }}</span>
                 </div>
@@ -73,13 +96,23 @@
             {% endfor %}
             </div>
         {% else %}
-            <p class="vu-muted">No sent requests yet.</p>
+            <div class="vu-card p-4 text-center">
+                <p class="vu-muted mb-3">No sent requests yet.</p>
+                {% if user['role'] == 'startup' %}
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="{{ url_for('mentor.mentor_home') }}" class="btn btn-sm btn-outline-info">Find Mentors</a>
+                    <a href="{{ url_for('network.investors_directory') }}" class="btn btn-sm btn-outline-warning">Find Investors</a>
+                </div>
+                {% else %}
+                <a href="{{ url_for('startup.startup_home') }}" class="btn btn-sm btn-outline-info">Browse Startups</a>
+                {% endif %}
+            </div>
         {% endif %}
     </section>
 
-    <footer class="contact mt-auto">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
+
+    {% include '_footer.html' %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"

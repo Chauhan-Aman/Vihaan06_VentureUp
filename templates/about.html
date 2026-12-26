@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>About - Venture Up</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
+</head>
+
+<body class="vu-body d-flex flex-column min-vh-100">
+    {% include '_navbar.html' %}
+
+    <section class="container py-5 flex-grow-1">
+        <div class="vu-page-hero">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge vu-badge-gold mb-2">About VentureUp</span>
+                    <h1 class="display-6 fw-bold mb-1">Built for Founders, Mentors &amp; Investors</h1>
+                    <p class="vu-muted mb-0" style="max-width: 680px;">One collaborative platform where early-stage ventures share updates, get matched by domain, and build lasting partnerships.</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('startup.startup_home') }}" class="btn btn-warning fw-semibold">Explore Startups</a>
+                    <a href="{{ url_for('contact') }}" class="btn btn-outline-light">Contact Us</a>
+                </div>
+            </div>
+        </div>
+
+        {% if stats %}
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ stats['startups'] }}</div><div class="small vu-muted">Registered Startups</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ stats['mentors'] }}</div><div class="small vu-muted">Active Mentors</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ stats['investors'] }}</div><div class="small vu-muted">Active Investors</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ stats['updates'] }}</div><div class="small vu-muted">Published Updates</div></div></div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="vu-card p-4 h-100 d-flex flex-column">
+                    <span class="badge vu-badge-gold align-self-start mb-2">For Startups</span>
+                    <h3 class="h5 fw-bold mb-2">Showcase &amp; Grow</h3>
+                    <p class="vu-muted small flex-grow-1">Create a startup profile, publish progress blogs, track views/likes/comments, and send mentorship or funding requests.</p>
+                    <a href="{{ url_for('startup.startup_home') }}" class="btn btn-sm btn-outline-info align-self-start">View Directory &rarr;</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="vu-card p-4 h-100 d-flex flex-column">
+                    <span class="badge vu-badge-gold align-self-start mb-2">For Mentors</span>
+                    <h3 class="h5 fw-bold mb-2">Guide High-Potential Teams</h3>
+                    <p class="vu-muted small flex-grow-1">Publish public or private playbooks, get domain-matched with startups, and manage incoming mentorship requests.</p>
+                    <a href="{{ url_for('mentor.mentor_home') }}" class="btn btn-sm btn-outline-info align-self-start">Explore Mentors &rarr;</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="vu-card p-4 h-100 d-flex flex-column">
+                    <span class="badge vu-badge-gold align-self-start mb-2">For Investors</span>
+                    <h3 class="h5 fw-bold mb-2">Discover Sector Leaders</h3>
+                    <p class="vu-muted small flex-grow-1">Filter ventures by industry, review live updates and traction, and connect directly with founders in your thesis.</p>
+                    <a href="{{ url_for('network.investors_directory') }}" class="btn btn-sm btn-outline-info align-self-start">Browse Investors &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row align-items-center g-4 mb-5">
+            <div class="col-lg-7">
+                <h2 class="a-headings">Performance Analytics</h2>
+                <p class="lead vu-muted">Track views, likes, comments, and partner connections across every startup update in real time.</p>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt="Performance Analytics" class="About-img">
+            </div>
+        </div>
+
+        <hr class="border-secondary my-5">
+        <div class="row align-items-center g-4 mb-5">
+            <div class="col-lg-7 order-lg-2">
+                <h2 class="a-headings">Resources and Knowledge Sharing</h2>
+                <p class="lead vu-muted">Publish startup blogs and mentor playbooks that surface dynamically across community feeds.</p>
+            </div>
+            <div class="col-lg-5 order-lg-1 text-center">
+                <img src="{{ url_for('static', filename='img/About2.jpg') }}" alt="Knowledge Sharing" class="About-img">
+            </div>
+        </div>
+
+        <hr class="border-secondary my-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <h2 class="a-headings">Domain-Matched Collaborations</h2>
+                <p class="lead vu-muted">Automatically match startups with mentors and investors in the same industry and manage requests in one inbox.</p>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Collaborations" class="About-img">
+            </div>
+        </div>
+    </section>
+
+    <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
+
+    {% include '_footer.html' %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
+

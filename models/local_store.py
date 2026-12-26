@@ -20,6 +20,11 @@ class _UpdateResult:
         self.modified_count = modified_count
 
 
+class _DeleteResult:
+    def __init__(self, deleted_count):
+        self.deleted_count = deleted_count
+
+
 def _match_condition(doc_val, cond) -> bool:
     if isinstance(cond, dict):
         for op, target in cond.items():
@@ -112,6 +117,16 @@ class LocalCollection:
                     self._store._persist()
                     return _UpdateResult(1, 1)
             return _UpdateResult(0, 0)
+
+    def delete_one(self, filter):
+        with self._store._lock:
+            docs = self._store._get_docs(self._db_name, self._col_name)
+            for idx, doc in enumerate(docs):
+                if _matches(doc, filter):
+                    docs.pop(idx)
+                    self._store._persist()
+                    return _DeleteResult(1)
+            return _DeleteResult(0)
 
 
 class LocalDatabase:

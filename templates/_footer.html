@@ -1,0 +1,36 @@
+    <footer class="contact mt-auto">
+        <div class="container">
+            <div class="row g-4 align-items-center mb-3">
+                <div class="col-md-4">
+                    <a href="{{ url_for('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-2">
+                        <img src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up" class="vu-brand-logo">
+                        <span class="vu-brand-text">Venture Up</span>
+                    </a>
+                    <p class="small vu-muted mb-0">Connecting ambitious founders with experienced mentors and active investors.</p>
+                </div>
+                <div class="col-md-8 d-flex flex-wrap justify-content-md-end gap-3 gap-md-4">
+                    <a href="{{ url_for('home') }}" class="vu-footer-link">Home</a>
+                    <a href="{{ url_for('startup.startup_home') }}" class="vu-footer-link">Startups</a>
+                    <a href="{{ url_for('mentor.mentor_home') }}" class="vu-footer-link">Mentors</a>
+                    <a href="{{ url_for('network.investors_directory') }}" class="vu-footer-link">Investors</a>
+                    <a href="{{ url_for('startup.feed') }}" class="vu-footer-link">Feeds</a>
+                    <a href="{{ url_for('about') }}" class="vu-footer-link">About</a>
+                    <a href="{{ url_for('contact') }}" class="vu-footer-link">Contact</a>
+                    {% if current_user %}
+                    <a href="{{ url_for('profile') }}" class="vu-footer-link">Dashboard</a>
+                    {% else %}
+                    <a href="{{ url_for('auth.signup') }}" class="vu-footer-link">Get Started</a>
+                    {% endif %}
+                </div>
+            </div>
+            <hr class="border-secondary opacity-25 my-2">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-1">
+                <h6 class="small vu-muted">&#169; Venture Up. All Rights Reserved</h6>
+                <div class="d-flex gap-2 align-items-center">
+                    <img src="{{ url_for('static', filename='img/fb.webp') }}" alt="Facebook" class="img-w invert" style="width:20px;height:20px;">
+                    <img src="{{ url_for('static', filename='img/twitter.png') }}" alt="Twitter" class="img-w invert-screen" style="width:20px;height:20px;">
+                    <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn" class="img-w invert" style="width:20px;height:20px;">
+                </div>
+            </div>
+        </div>
+    </footer>

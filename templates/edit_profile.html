@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - Venture Up</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+</head>
+<body>
+<div class="form-header">
+    <a href="{{ url_for('profile') }}">&larr; Back to Profile</a>
+    <a href="{{ url_for('home') }}">Home</a>
+</div>
+<form action="{{ url_for('edit_profile') }}" method="post" enctype="multipart/form-data">
+
+    <h1>Edit Profile</h1>
+    {% if err %}
+    <div class="form-alert" role="alert">{{ err }}</div>
+    {% endif %}
+
+    {% set domains = [
+        'B2B Software and Services',
+        'Artificial Intelligence',
+        'Financial Technology',
+        'Healthcare',
+        'Education',
+        'Consumer',
+        'E-commerce',
+        'SaaS',
+        'Real Estate and Construction'
+    ] %}
+    {% set current_domain = startup.get('domain') if startup else user.get('domain') %}
+
+    <fieldset>
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" name="name" value="{{ user.get('name', '') }}" required>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" value="{{ user.get('email', '') }}" required>
+
+        <label for="domain">Domain:</label>
+        <select id="domain" name="domain" required>
+            {% for d in domains %}
+            <option value="{{ d }}" {{ 'selected' if current_domain == d else '' }}>{{ d }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="pfp">Update Profile Picture (optional):</label>
+        <input type="file" id="pfp" name="pfp">
+
+        <label for="twitter">Twitter:</label>
+        <input type="text" id="twitter" name="twitter" value="{{ (startup.get('twitter') if startup else user.get('twitter')) or '' }}">
+
+        <label for="linkedin">LinkedIn:</label>
+        <input type="text" id="linkedin" name="linkedin" value="{{ (startup.get('linkedin') if startup else user.get('linkedin')) or '' }}">
+    </fieldset>
+
+    {% if startup %}
+    <fieldset>
+        <label for="logo">Update Company Logo (optional):</label>
+        <input type="file" id="logo" name="logo">
+
+        <label for="shortdesc">Short Description:</label>
+        <input type="text" id="shortdesc" name="short_description" value="{{ startup.get('short_description', '') }}" required>
+
+        <label for="description">About Startup:</label>
+        <textarea id="description" name="long_description">{{ startup.get('long_description', '') }}</textarea>
+
+        <label for="url">Website URL:</label>
+        <input type="url" id="url" name="url" value="{{ startup.get('url', '') }}" required>
+
+        <label for="founded">Founded Year:</label>
+        <input type="text" id="founded" name="founded_year" value="{{ startup.get('founded_year', '') }}" required>
+
+        <label for="teamsize">Team Size:</label>
+        <input type="text" id="teamsize" name="team_size" value="{{ startup.get('team_size', '') }}" required>
+
+        <label for="location">Location:</label>
+        <input type="text" id="location" name="location" value="{{ startup.get('location', '') }}" required>
+    </fieldset>
+    {% endif %}
+
+    <button type="submit">Save Changes</button>
+</form>
+</body>
+</html>
+

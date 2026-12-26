@@ -1,3 +1,4 @@
+    {% set ep = request.endpoint or '' %}
     <nav class="navbar navbar-expand-lg navbar-dark vu-navbar sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('home') }}">
@@ -10,48 +11,39 @@
             </button>
 
             <div class="collapse navbar-collapse" id="vuNavbarContent">
-                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('mentor.mentor_home') }}">Mentors</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('network.investors_directory') }}">Investors</a></li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="{{ url_for('startup.feed') }}" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Community
-                        </a>
-                        <ul class="dropdown-menu vu-dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ url_for('startup.feed') }}">Feeds</a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('startup.add_blog') }}">Create Blog</a></li>
-                            {% if current_user and current_user['role'] == 'mentor' %}
-                            <li><a class="dropdown-item" href="{{ url_for('mentor.add_blog') }}">Create Mentor Post</a></li>
-                            {% endif %}
-                            {% if current_user %}
-                            <li><a class="dropdown-item" href="{{ url_for('network.requests_inbox') }}">Requests</a></li>
-                            {% endif %}
-                        </ul>
-                    </li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#About">About</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#Contact">Contact</a></li>
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'home' else '' }}" href="{{ url_for('home') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('startup.') and ep != 'startup.feed' else '' }}" href="{{ url_for('startup.startup_home') }}">Startups</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('mentor.') else '' }}" href="{{ url_for('mentor.mentor_home') }}">Mentors</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'network.investors_directory' else '' }}" href="{{ url_for('network.investors_directory') }}">Investors</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'startup.feed' else '' }}" href="{{ url_for('startup.feed') }}">Feeds</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'about' else '' }}" href="{{ url_for('about') }}">About</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'contact' else '' }}" href="{{ url_for('contact') }}">Contact</a></li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-3">
-                    <a href="{{ url_for('network.requests_inbox') if current_user else url_for('startup.feed') }}"
-                       class="position-relative text-decoration-none" title="Notifications & Requests">
-                        <img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="Notifications" class="Bell-icon">
-                        {% if pending_requests_count %}
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">{{ pending_requests_count }}</span>
-                        {% endif %}
-                    </a>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                     {% if current_user %}
-                        {% if not current_user_registered %}
-                            <a href="{{ url_for('auth.register') }}" class="nav-link px-2">Setup</a>
-                        {% else %}
-                            <a href="{{ url_for('profile') }}" class="nav-link px-2">{{ current_user['sub'] }}</a>
+                        {% if current_user['role'] == 'mentor' %}
+                        <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-sm btn-outline-warning">+ Post</a>
+                        {% elif current_user['role'] == 'startup' and current_user_registered %}
+                        <a href="{{ url_for('startup.add_blog') }}" class="btn btn-sm btn-outline-warning">+ Blog</a>
                         {% endif %}
-                        <a href="{{ url_for('auth.logout') }}"><button type="button" class="Register">Log Out</button></a>
+                        <a href="{{ url_for('network.requests_inbox') }}"
+                           class="position-relative text-decoration-none px-2" title="Connection Requests">
+                            <img src="{{ url_for('static', filename='img/bell-icon.webp') }}" alt="Notifications" class="Bell-icon">
+                            {% if pending_requests_count %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.65rem;">{{ pending_requests_count }}</span>
+                            {% endif %}
+                        </a>
+                        {% if not current_user_registered %}
+                            <a href="{{ url_for('auth.register') }}" class="nav-link px-2 {{ 'active' if ep == 'auth.register' else '' }}">Setup</a>
+                        {% else %}
+                            <a href="{{ url_for('profile') }}" class="nav-link px-2 {{ 'active' if ep in ['profile', 'edit_profile'] else '' }}">{{ current_user['sub'] }}</a>
+                        {% endif %}
+                        <a href="{{ url_for('auth.logout') }}" class="Register text-decoration-none d-inline-block">Log Out</a>
                     {% else %}
                         <a href="{{ url_for('auth.login') }}" class="nav-link px-2">Log In</a>
-                        <a href="{{ url_for('auth.signup') }}"><button type="button" class="Register">Register</button></a>
+                        <a href="{{ url_for('auth.signup') }}" class="Register text-decoration-none d-inline-block">Register</a>
                     {% endif %}
                 </div>
             </div>

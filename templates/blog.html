@@ -13,15 +13,23 @@
 <body class="vu-body d-flex flex-column min-vh-100">
 
     {% include '_navbar.html' %}
+    {% include '_subnav.html' %}
 
-    <section id="Blog-Page" class="container py-5 flex-grow-1" style="max-width: 960px;">
-        <form class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4" method="get" action="{{ url_for('startup.blog', blogid=blog['_id']) }}">
-            <div class="d-flex align-items-center gap-2">
-                <img src="{{ url_for('static', filename='img/Logo - blog-page.png') }}" alt="Blog" class="Logo-Blog-Page">
-                <span class="vu-muted fw-semibold">VentureUp Stories</span>
-            </div>
-            <input type="text" class="form-control vu-input" style="max-width: 280px;" name="q" value="{{ search_query }}" placeholder="Search more blogs...">
-        </form>
+    <section id="Blog-Page" class="vu-section-blog container py-5 flex-grow-1" style="max-width: 960px;">
+        <div class="vu-page-hero">
+            <form class="d-flex justify-content-between align-items-center flex-wrap gap-3" method="get" action="{{ url_for('startup.blog', blogid=blog['_id']) }}">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="{{ url_for('static', filename='img/Logo - blog-page.png') }}" alt="Blog" class="Logo-Blog-Page">
+                    <div>
+                        <span class="badge vu-badge-gold mb-1">VentureUp Stories</span>
+                        <div class="small vu-muted">
+                            <a href="{{ url_for('startup.feed') }}" class="text-decoration-none vu-muted">Feeds</a> &gt; {{ company['name'] }}
+                        </div>
+                    </div>
+                </div>
+                <input type="text" class="form-control vu-input" style="max-width: 280px;" name="q" value="{{ search_query }}" placeholder="Search more blogs...">
+            </form>
+        </div>
 
         <article class="Blog mb-5">
             <div class="d-flex align-items-center gap-2 mb-3">
@@ -40,15 +48,14 @@
             {% set comments = blog.get('comments') or [] %}
             {% set user_liked = current_user and (current_user['sub'] in liked_by) %}
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <img src="{{ url_for('static', filename='img/fb.webp') }}" alt="Facebook" class="img-w invert">
-                    <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn" class="img-w invert">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <button type="button" id="copy-blog-link" class="btn btn-sm btn-outline-light">Share Link</button>
                     <span class="vc">{{ blog.get('views', 0) }} views</span>
-                    <span class="vc">{{ comments|length }} comments</span>
+                    <span class="vc" id="comments-count-badge">{{ comments|length }} comments</span>
                 </div>
                 {% if current_user %}
-                <form action="{{ url_for('startup.toggle_like', blogid=blog['_id']) }}" method="post" class="m-0">
-                    <button type="submit" class="likes-btn" style="color:{{ '#e74c3c' if user_liked else '#f3f5f9' }};">&#9829; {{ liked_by|length }}</button>
+                <form id="like-form" action="{{ url_for('startup.toggle_like', blogid=blog['_id']) }}" method="post" class="m-0">
+                    <button type="submit" id="like-btn" class="likes-btn" style="color:{{ '#e74c3c' if user_liked else '#f3f5f9' }};">&#9829; <span id="likes-count">{{ liked_by|length }}</span></button>
                 </form>
                 {% else %}
                 <a href="{{ url_for('auth.login') }}" class="likes-btn text-decoration-none text-white" title="Log in to like">&#9829; {{ liked_by|length }}</a>
@@ -56,18 +63,18 @@
             </div>
 
             <div id="Comments" class="mt-5">
-                <h4 class="h5 fw-bold mb-3">Comments ({{ comments|length }})</h4>
+                <h4 class="h5 fw-bold mb-3" id="comments-heading">Comments ({{ comments|length }})</h4>
                 {% if current_user %}
-                <form action="{{ url_for('startup.add_comment', blogid=blog['_id']) }}" method="post" class="d-flex gap-2 mb-4">
-                    <input type="text" name="comment" class="form-control vu-input" placeholder="Write a comment..." required>
+                <form id="comment-form" action="{{ url_for('startup.add_comment', blogid=blog['_id']) }}" method="post" class="d-flex gap-2 mb-4">
+                    <input type="text" id="comment-input" name="comment" class="form-control vu-input" placeholder="Write a comment..." required>
                     <button type="submit" class="btn btn-primary">Post</button>
                 </form>
                 {% else %}
                 <p class="small vu-muted mb-4"><a href="{{ url_for('auth.login') }}" class="link-info">Log in</a> to write a comment.</p>
                 {% endif %}
 
+                <div class="d-flex flex-column gap-3" id="comments-list">
                 {% if comments %}
-                    <div class="d-flex flex-column gap-3">
                     {% for c in comments %}
                         <div class="border-bottom border-secondary pb-2">
                             <strong>{{ c['author'] }}</strong>
@@ -75,10 +82,10 @@
                             <p class="mb-0 mt-1 vu-muted">{{ c['text'] }}</p>
                         </div>
                     {% endfor %}
-                    </div>
                 {% else %}
-                    <p class="vu-muted small mb-0">No comments yet. Be the first to comment.</p>
+                    <p class="vu-muted small mb-0" id="empty-comments-msg">No comments yet. Be the first to comment.</p>
                 {% endif %}
+                </div>
             </div>
         </article>
 
@@ -89,7 +96,7 @@
                 {% for b in more_blogs %}
                 <div class="col">
                     <div class="vu-card vu-card-hover h-100 overflow-hidden d-flex flex-column">
-                        <img src="{{ b['company_logo'] }}" alt="{{ b['company_name'] }}" style="height:170px;width:100%;object-fit:cover;">
+                        <img src="{{ b['company_logo'] }}" alt="{{ b['company_name'] }}" style="height:170px;width:100%;object-fit:contain;background:rgba(11,14,20,0.75);padding:0.75rem;">
                         <div class="p-3 d-flex flex-column flex-grow-1">
                             <h5 class="fw-bold mb-2">{{ b['title'] }}</h5>
                             <p class="vu-muted small flex-grow-1">{{ b['content'][:140] }}{% if b['content']|length > 140 %}...{% endif %}</p>
@@ -110,9 +117,82 @@
 
     <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
 
-    <footer class="contact mt-auto">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    {% include '_footer.html' %}
+
+    <script>
+        (function () {
+            const copyBtn = document.getElementById('copy-blog-link');
+            if (copyBtn && navigator.clipboard) {
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(window.location.href).then(() => {
+                        copyBtn.textContent = 'Link Copied!';
+                        setTimeout(() => { copyBtn.textContent = 'Share Link'; }, 2000);
+                    });
+                });
+            }
+
+            const likeForm = document.getElementById('like-form');
+            if (likeForm) {
+                likeForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const res = await fetch(likeForm.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const likeBtn = document.getElementById('like-btn');
+                    const likesCount = document.getElementById('likes-count');
+                    if (likesCount) likesCount.textContent = data.likes_count;
+                    if (likeBtn) likeBtn.style.color = data.liked ? '#e74c3c' : '#f3f5f9';
+                });
+            }
+
+            const commentForm = document.getElementById('comment-form');
+            if (commentForm) {
+                commentForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const input = document.getElementById('comment-input');
+                    const text = (input.value || '').trim();
+                    if (!text) return;
+
+                    const body = new FormData();
+                    body.append('comment', text);
+                    const res = await fetch(commentForm.action, {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body,
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (data.comment) {
+                        const list = document.getElementById('comments-list');
+                        const emptyMsg = document.getElementById('empty-comments-msg');
+                        if (emptyMsg) emptyMsg.remove();
+
+                        const item = document.createElement('div');
+                        item.className = 'border-bottom border-secondary pb-2';
+                        const author = document.createElement('strong');
+                        author.textContent = data.comment.author;
+                        const dt = document.createElement('small');
+                        dt.className = 'vu-muted ms-2';
+                        dt.textContent = data.comment.date;
+                        const p = document.createElement('p');
+                        p.className = 'mb-0 mt-1 vu-muted';
+                        p.textContent = data.comment.text;
+                        item.append(author, dt, p);
+                        list.appendChild(item);
+
+                        const badge = document.getElementById('comments-count-badge');
+                        const heading = document.getElementById('comments-heading');
+                        if (badge) badge.textContent = `${data.comments_count} comments`;
+                        if (heading) heading.textContent = `Comments (${data.comments_count})`;
+                        input.value = '';
+                    }
+                });
+            }
+        })();
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
