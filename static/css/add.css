@@ -20,6 +20,14 @@ html {
 body,
 body.vu-body {
     background-color: var(--vu-bg);
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(229, 184, 75, 0.10), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.07), transparent 44%),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: auto, auto, auto, 48px 48px, 48px 48px;
+    background-attachment: fixed;
     color: var(--vu-text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
@@ -30,16 +38,95 @@ body.vu-body {
 /* Shared Dark Surfaces & Typography */
 
 .vu-card {
-    background: var(--vu-surface);
+    background: rgba(19, 24, 36, 0.88);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--vu-border);
     border-radius: 14px;
     color: var(--vu-text);
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .vu-card-hover:hover {
     transform: translateY(-2px);
     border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.vu-page-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(19, 24, 36, 0.92), rgba(27, 34, 50, 0.86));
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--vu-border);
+    border-radius: 18px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+}
+
+.vu-page-hero::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(to right, var(--vu-gold), var(--vu-accent));
+}
+
+.vu-page-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(229, 184, 75, 0.08), transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.vu-page-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.vu-icon-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--vu-border);
+    background: var(--vu-elevated);
+    color: var(--vu-text);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.vu-icon-pill:hover {
+    border-color: var(--vu-accent);
+    color: var(--vu-accent);
+}
+
+.vu-icon-pill img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.vu-icon-twitter {
+    filter: invert();
+    mix-blend-mode: screen;
+    border-radius: 0 !important;
+}
+
+.vu-section-network,
+.vu-section-feed,
+.vu-section-blog {
+    position: relative;
 }
 
 .vu-muted {
@@ -50,6 +137,40 @@ body.vu-body {
     background-color: rgba(229, 184, 75, 0.16);
     color: var(--vu-gold);
     border: 1px solid rgba(229, 184, 75, 0.4);
+}
+
+.vu-stat-card {
+    background: linear-gradient(160deg, rgba(27, 34, 50, 0.9), rgba(19, 24, 36, 0.95));
+    border: 1px solid var(--vu-border);
+    border-radius: 14px;
+    padding: 1.1rem 1rem;
+    text-align: center;
+}
+
+.vu-stat-num {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--vu-gold);
+    line-height: 1.15;
+}
+
+.vu-pill {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--vu-border);
+    background: var(--vu-surface);
+    color: var(--vu-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.15s ease;
+}
+
+.vu-pill:hover,
+.vu-pill.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--vu-accent);
+    color: var(--vu-text);
 }
 
 .vu-input {
@@ -78,9 +199,24 @@ body.vu-body {
 }
 
 .vu-brand-logo {
-    width: 42px;
-    height: 40px;
+    width: 44px;
+    height: 42px;
+    padding: 4px;
+    background: #000000;
+    border-radius: 10px;
+    border: 1px solid rgba(229, 184, 75, 0.35);
     object-fit: contain;
+}
+
+.vu-logo-badge {
+    width: 96px;
+    height: 96px;
+    padding: 12px;
+    background: #000000;
+    border-radius: 18px;
+    border: 2px solid var(--vu-gold);
+    object-fit: contain;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
 }
 
 .vu-brand-text {
@@ -102,6 +238,43 @@ body.vu-body {
 .vu-navbar .nav-link:focus {
     color: var(--vu-accent);
     background-color: rgba(255, 255, 255, 0.05);
+}
+
+.vu-navbar .nav-link.active {
+    color: var(--vu-accent);
+    background-color: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.vu-subnav {
+    background: rgba(19, 24, 36, 0.72);
+    border-bottom: 1px solid var(--vu-border);
+    backdrop-filter: blur(8px);
+}
+
+.vu-subnav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--vu-muted);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.vu-subnav-link:hover {
+    color: var(--vu-text);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.vu-subnav-link.active {
+    color: var(--vu-text);
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.4);
 }
 
 .vu-dropdown-menu {
@@ -197,8 +370,10 @@ body.vu-body {
     width: 100%;
     max-width: 380px;
     height: auto;
+    padding: 1.25rem;
+    background: #000000;
     border-radius: 16px;
-    border: 1px solid var(--vu-border);
+    border: 1px solid rgba(229, 184, 75, 0.35);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 
@@ -208,7 +383,9 @@ body.vu-body {
     width: 100%;
     max-width: 420px;
     height: 270px;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgba(19, 24, 36, 0.72);
+    padding: 0.75rem;
     border: 1px solid var(--vu-border);
     border-radius: 14px;
 }
@@ -221,17 +398,7 @@ body.vu-body {
 
 .Major-Startups {
     position: relative;
-    overflow: hidden;
-    padding: 4rem 0;
-}
-
-.Major-Startups::before {
-    content: "";
-    background: url(../img/background5.jpeg) no-repeat center center/cover;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    opacity: 0.16;
+    padding: 3.5rem 0;
 }
 
 .Major-stheading {
@@ -244,21 +411,29 @@ body.vu-body {
 .MStart-up-img {
     width: 120px;
     height: 90px;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgba(11, 14, 20, 0.72);
+    padding: 6px;
     border-radius: 14px;
     margin-bottom: 1rem;
     border: 1px solid var(--vu-border);
 }
 
+.MStart-up-img-light {
+    background: rgba(243, 245, 249, 0.94);
+}
+
 .stup-cont {
     border: 1px solid var(--vu-border);
-    background-color: rgba(19, 24, 36, 0.92);
+    background: rgba(19, 24, 36, 0.88);
+    backdrop-filter: blur(10px);
     padding: 1.5rem 1.25rem;
     border-radius: 14px;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     transition: transform 0.18s ease, border-color 0.18s ease;
 }
 
@@ -271,31 +446,64 @@ body.vu-body {
     position: relative;
     overflow: hidden;
     border: 1px solid var(--vu-border);
-    border-radius: 16px;
-    max-width: 780px;
-    margin: 3.5rem auto;
+    border-radius: 18px;
     text-align: center;
-    padding: 2.75rem 1.5rem;
-    background: url(../img/bacground2.jpg) no-repeat center center/cover;
+    padding: 3rem 1.75rem;
+    background: linear-gradient(135deg, rgba(19, 24, 36, 0.92), rgba(27, 34, 50, 0.86));
+    backdrop-filter: blur(12px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+}
+
+.search-innov::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(to right, var(--vu-gold), var(--vu-accent));
+}
+
+.search-innov::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(229, 184, 75, 0.10), transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.search-innov > * {
+    position: relative;
+    z-index: 1;
 }
 
 .search-innov h1 {
-    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
     font-weight: 700;
     margin-bottom: 1.5rem;
 }
 
 .Search-box-home {
     width: 100%;
-    max-width: 380px;
+    max-width: 440px;
     height: 48px;
-    text-align: center;
-    cursor: pointer;
     border-radius: 10px;
     border: 1px solid var(--vu-border);
-    background: rgba(11, 14, 20, 0.9);
+    background: var(--vu-elevated);
     color: var(--vu-text);
     padding: 0 1rem;
+}
+
+.Search-box-home::placeholder {
+    color: var(--vu-muted);
+}
+
+.Search-box-home:focus {
+    outline: none;
+    border-color: var(--vu-accent);
+    box-shadow: 0 0 0 0.2rem rgba(56, 189, 248, 0.2);
 }
 
 .Contact-Us-home,
@@ -305,8 +513,9 @@ body.vu-body {
     padding: 2rem;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(145deg, rgba(19, 24, 36, 0.92), rgba(27, 34, 50, 0.92)),
-        url(../img/background4.jpg) no-repeat center center/cover;
+    background: linear-gradient(145deg, rgba(19, 24, 36, 0.90), rgba(27, 34, 50, 0.86));
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     color: var(--vu-text);
     height: 100%;
 }
@@ -322,6 +531,12 @@ body.vu-body {
     filter: invert();
 }
 
+.invert-screen {
+    filter: invert();
+    mix-blend-mode: screen;
+    border-radius: 0;
+}
+
 /* Directory & Startup Detail */
 
 #StartUP-Directory {
@@ -329,17 +544,9 @@ body.vu-body {
     min-height: calc(100vh - 140px);
 }
 
-#StartUP-Directory::before {
-    content: "";
-    background: url(../img/background1.jpg) no-repeat center center/cover;
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    opacity: 0.08;
-}
-
 .Interest-Tags {
-    background: var(--vu-surface);
+    background: rgba(19, 24, 36, 0.88);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--vu-border);
     border-radius: 14px;
     padding: 1.25rem;
@@ -348,7 +555,9 @@ body.vu-body {
 .company-logo-img {
     width: 84px;
     height: 84px;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgba(11, 14, 20, 0.75);
+    padding: 6px;
     border-radius: 12px;
     border: 1px solid var(--vu-border);
     flex-shrink: 0;
@@ -369,19 +578,12 @@ body.vu-body {
     position: relative;
 }
 
-.Company::before {
-    content: "";
-    background: url(../img/background.jpg) no-repeat center center/cover;
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    opacity: 0.06;
-}
-
 .Company-logo-png {
     width: 112px;
     height: 112px;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgba(11, 14, 20, 0.75);
+    padding: 8px;
     border-radius: 14px;
     border: 1px solid var(--vu-border);
     flex-shrink: 0;
@@ -390,7 +592,9 @@ body.vu-body {
 .company-logo-socials {
     width: 72px;
     height: 72px;
-    object-fit: cover;
+    object-fit: contain;
+    background: rgba(11, 14, 20, 0.75);
+    padding: 6px;
     border-radius: 12px;
     border: 1px solid var(--vu-border);
 }
@@ -430,11 +634,14 @@ body.vu-body {
 
 .Blog-cl,
 .Profile-Work-Logo {
-    width: 36px;
-    height: 36px;
-    object-fit: cover;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    background: rgba(11, 14, 20, 0.75);
+    padding: 3px;
     border-radius: 8px;
     border: 1px solid var(--vu-border);
+    flex-shrink: 0;
 }
 
 /* Blog Composer & Reader */
@@ -445,22 +652,15 @@ body.vu-body {
     padding: 2.5rem 1rem;
 }
 
-#Blog::before {
-    content: "";
-    background: url(../img/background-blog.jpg) no-repeat center center/cover;
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    opacity: 0.22;
-}
-
 .Blog-container {
-    background: rgba(19, 24, 36, 0.92);
+    background: rgba(19, 24, 36, 0.90);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--vu-border);
     border-radius: 16px;
     padding: 2rem;
     max-width: 760px;
     margin: 0 auto;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
 }
 
 .Blog-scb {
@@ -480,16 +680,22 @@ body.vu-body {
 
 .Logo-Blog-Page {
     height: 52px;
-    width: 52px;
+    width: 54px;
+    padding: 5px;
+    background: #000000;
+    border-radius: 12px;
+    border: 1px solid rgba(229, 184, 75, 0.35);
     object-fit: contain;
 }
 
 .Blog {
-    background: var(--vu-surface);
+    background: rgba(19, 24, 36, 0.90);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--vu-border);
     border-radius: 16px;
     padding: 2rem;
     color: var(--vu-text);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
 }
 
 .Blog-Content p {
@@ -544,19 +750,28 @@ body.vu-body {
 }
 
 .contact {
-    display: flex;
-    justify-content: center;
-    align-items: center;
     margin-top: 4rem;
-    background-color: #07090d;
+    background: rgba(7, 9, 13, 0.94);
+    backdrop-filter: blur(8px);
     border-top: 1px solid var(--vu-border);
-    padding: 1.1rem 1rem;
+    padding: 2.25rem 0 1.5rem 0;
     color: var(--vu-muted);
 }
 
 .contact h6 {
     margin: 0;
     font-size: 0.9rem;
+}
+
+.vu-footer-link {
+    color: var(--vu-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.15s ease;
+}
+
+.vu-footer-link:hover {
+    color: var(--vu-accent);
 }
 
 /* Responsive Breakpoints */

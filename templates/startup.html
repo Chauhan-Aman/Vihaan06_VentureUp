@@ -13,6 +13,7 @@
 <body class="vu-body d-flex flex-column min-vh-100">
 
     {% include '_navbar.html' %}
+    {% include '_subnav.html' %}
 
     <section class="Company container py-5 flex-grow-1">
         <p class="vu-muted small mb-4">
@@ -24,17 +25,54 @@
         <div class="row g-4">
             <div class="col-lg-8">
                 <div class="vu-card p-4 mb-4">
-                    <div class="d-flex align-items-center gap-4 flex-wrap">
-                        <img src="{{ startup['logo'] }}" alt="{{ startup['name'] }}" class="Company-logo-png">
-                        <div>
-                            <h1 class="h2 fw-bold mb-1">{{ startup['name'] }}</h1>
-                            <p class="vu-muted mb-2">{{ startup['short_description'] }}</p>
-                            {% if startup.get('domain') %}
-                            <span class="tag">{{ startup['domain'] }}</span>
-                            {% endif %}
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-4 flex-wrap">
+                            <img src="{{ startup['logo'] }}" alt="{{ startup['name'] }}" class="Company-logo-png">
+                            <div>
+                                <h1 class="h2 fw-bold mb-1">{{ startup['name'] }}</h1>
+                                <p class="vu-muted mb-2">{{ startup['short_description'] }}</p>
+                                {% if startup.get('domain') %}
+                                <span class="tag">{{ startup['domain'] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if is_owner %}
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('startup.add_blog') }}" class="btn btn-sm btn-warning fw-semibold">Write Update</a>
+                            <a href="{{ url_for('edit_profile') }}" class="btn btn-sm btn-outline-light">Edit Startup</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if startup_stats %}
+                <div class="row row-cols-2 row-cols-sm-4 g-3 mb-4">
+                    <div class="col">
+                        <div class="vu-stat-card">
+                            <div class="vu-stat-num">{{ startup_stats['blogs'] }}</div>
+                            <div class="small vu-muted">Updates</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="vu-stat-card">
+                            <div class="vu-stat-num">{{ startup_stats['views'] }}</div>
+                            <div class="small vu-muted">Blog Views</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="vu-stat-card">
+                            <div class="vu-stat-num">{{ startup_stats['likes'] }}</div>
+                            <div class="small vu-muted">Blog Likes</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="vu-stat-card">
+                            <div class="vu-stat-num">{{ startup_stats['partners'] }}</div>
+                            <div class="small vu-muted">Partners</div>
                         </div>
                     </div>
                 </div>
+                {% endif %}
 
                 {% if current_user and current_user['role'] in ['mentor', 'investor'] and current_user_registered %}
                     {% set already_connected = (current_user['sub'] in (startup.get('mentors') or [])) or (current_user['sub'] in (startup.get('investors') or [])) %}
@@ -58,12 +96,20 @@
                 </div>
 
                 <div class="vu-card p-4 mb-4">
-                    <h2 class="h4 fw-bold mb-3">Updates</h2>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h4 fw-bold mb-0">Updates</h2>
+                        {% if is_owner %}
+                        <a href="{{ url_for('startup.add_blog') }}" class="btn btn-sm btn-outline-info">+ Publish Blog</a>
+                        {% endif %}
+                    </div>
                     {% if blogs %}
                         <div class="d-flex flex-column gap-3">
                         {% for b in blogs %}
                             <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 flex-wrap gap-2">
-                                <a href="{{ url_for('startup.blog', blogid=b['_id']) }}" class="link-info text-decoration-none fw-semibold">{{ b['title'] }}</a>
+                                <div>
+                                    <a href="{{ url_for('startup.blog', blogid=b['_id']) }}" class="link-info text-decoration-none fw-semibold">{{ b['title'] }}</a>
+                                    <div class="small vu-muted">{{ b.get('views', 0) }} views &middot; {{ (b.get('liked_by') or [])|length }} likes &middot; {{ (b.get('comments') or [])|length }} comments</div>
+                                </div>
                                 <span class="vu-muted small">{{ b['date'] }}</span>
                             </div>
                         {% endfor %}
@@ -73,14 +119,20 @@
                     {% endif %}
                 </div>
 
-                <div class="vu-card p-4 mb-4">
-                    <h2 class="h4 fw-bold mb-3">Active Founders &amp; Partners</h2>
-                    <p class="mb-3"><strong>Founder:</strong> {{ founder['name'] }}</p>
+                <div class="vu-card p-4">
+                    <h2 class="h4 fw-bold mb-3">Founders &amp; Partners</h2>
+                    <div class="d-flex align-items-center gap-3 mb-3 p-3 rounded" style="background: var(--vu-elevated);">
+                        <img src="{{ startup.get('pfp') or founder.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ founder['name'] }}" style="width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid var(--vu-gold);">
+                        <div>
+                            <div class="fw-bold">{{ founder['name'] }}</div>
+                            <div class="small vu-muted">Founder{% if founder.get('email') %} &middot; {{ founder['email'] }}{% endif %}</div>
+                        </div>
+                    </div>
                     {% if connected_mentors %}
                     <h6 class="vu-muted mt-3">Mentors</h6>
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         {% for m in connected_mentors %}
-                        <span class="badge bg-info text-dark p-2">{{ m['name'] }}{% if m.get('domain') %} ({{ m['domain'] }}){% endif %}</span>
+                        <a href="{{ url_for('mentor.mentor_home', q=m['name']) }}" class="badge bg-info text-dark p-2 text-decoration-none">{{ m['name'] }}{% if m.get('domain') %} ({{ m['domain'] }}){% endif %}</a>
                         {% endfor %}
                     </div>
                     {% endif %}
@@ -88,20 +140,10 @@
                     <h6 class="vu-muted mt-3">Investors</h6>
                     <div class="d-flex flex-wrap gap-2">
                         {% for inv in connected_investors %}
-                        <span class="badge bg-warning text-dark p-2">{{ inv['name'] }}{% if inv.get('domain') %} ({{ inv['domain'] }}){% endif %}</span>
+                        <a href="{{ url_for('network.investors_directory', q=inv['name']) }}" class="badge bg-warning text-dark p-2 text-decoration-none">{{ inv['name'] }}{% if inv.get('domain') %} ({{ inv['domain'] }}){% endif %}</a>
                         {% endfor %}
                     </div>
                     {% endif %}
-                </div>
-
-                <div class="vu-card p-4">
-                    <h2 class="h4 fw-bold mb-3">Gallery</h2>
-                    <div class="row row-cols-2 row-cols-md-4 g-3">
-                        <div class="col"><img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt="Startup preview 1" class="Company-Gallery-images"></div>
-                        <div class="col"><img src="{{ url_for('static', filename='img/About-2.jpg') }}" alt="Startup preview 2" class="Company-Gallery-images"></div>
-                        <div class="col"><img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Startup preview 3" class="Company-Gallery-images"></div>
-                        <div class="col"><img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="Startup preview 4" class="Company-Gallery-images"></div>
-                    </div>
                 </div>
             </div>
 
@@ -124,12 +166,12 @@
                         <span class="vu-muted">Location</span>
                         <span>{{ startup['location'] }}</span>
                     </div>
-                    <div class="d-flex gap-3 mt-3">
-                        <a href="{{ startup['twitter'] }}" target="_blank" title="Twitter">
-                            <img class="social-images-img invert" src="{{ url_for('static', filename='img/twitter.png') }}" alt="Twitter">
+                    <div class="d-flex gap-2 flex-wrap mt-3">
+                        <a href="{{ startup['twitter'] }}" target="_blank" class="vu-icon-pill">
+                            <img class="vu-icon-twitter" src="{{ url_for('static', filename='img/twitter.png') }}" alt="Twitter"> Twitter
                         </a>
-                        <a href="{{ startup['linkedin'] }}" target="_blank" title="LinkedIn">
-                            <img class="social-images-img invert" src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn">
+                        <a href="{{ startup['linkedin'] }}" target="_blank" class="vu-icon-pill">
+                            <img class="invert" src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn"> LinkedIn
                         </a>
                     </div>
                     <hr class="border-secondary">
@@ -144,9 +186,7 @@
 
     <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
 
-    <footer class="contact mt-auto">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    {% include '_footer.html' %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"

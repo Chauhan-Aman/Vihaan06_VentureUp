@@ -2,6 +2,7 @@ from models import user_dbs
 
 user_collection = user_dbs['users']
 subscriber_collection = user_dbs['subscribers']
+contact_collection = user_dbs['contacts']
 
 
 def get_info(username):
@@ -49,6 +50,11 @@ def _update_user(user_id, fields):
         return False
 
 
+def update_profile(user_id, fields):
+    """Update editable user profile fields."""
+    return _update_user(user_id, fields)
+
+
 def mark_registered(user_id):
     return _update_user(user_id, {"registration": True})
 
@@ -88,3 +94,18 @@ def add_subscriber(email):
     except Exception as e:
         print(f"Error/add_subscriber: {e}")
         return False, False
+
+
+def save_contact_message(name, email, subject, message):
+    """Persist an inquiry submitted from the Contact page."""
+    try:
+        contact_collection.insert_one({
+            "name": name,
+            "email": email,
+            "subject": subject,
+            "message": message,
+        })
+        return True
+    except Exception as e:
+        print(f"Error/save_contact_message: {e}")
+        return False

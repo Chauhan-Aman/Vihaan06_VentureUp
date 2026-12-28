@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ 'My Profile' if is_profile_view else 'Community Feeds' }} - Venture Up</title>
+    <title>{{ 'My Dashboard' if is_profile_view else 'Community Feeds' }} - Venture Up</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/add.css') }}">
@@ -13,16 +13,44 @@
 <body class="vu-body d-flex flex-column min-vh-100">
 
     {% include '_navbar.html' %}
+    {% include '_subnav.html' %}
 
-    <section id="Profile" class="container py-5 flex-grow-1">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <h1 class="h2 fw-bold mb-0">{{ 'Profile Overview' if is_profile_view else 'Company & Mentor Feeds' }}</h1>
-            {% if current_user and current_user['role'] == 'mentor' %}
-            <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-warning fw-semibold">Create Mentor Post</a>
+    <section id="Profile" class="vu-section-feed container py-5 flex-grow-1">
+        <div class="vu-page-hero">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge vu-badge-gold mb-2">{{ 'Personalized Workspace' if is_profile_view else 'Live Updates' }}</span>
+                    <h1 class="h2 fw-bold mb-1">{{ 'My Dashboard' if is_profile_view else 'Company & Mentor Feeds' }}</h1>
+                    <p class="vu-muted mb-0">{{ 'Track analytics, automated matches, and manage your updates.' if is_profile_view else 'Real-time updates from startups and public mentor insights.' }}</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    {% if is_profile_view %}
+                    <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-light">Edit Profile</a>
+                    {% endif %}
+                    {% if current_user and current_user['role'] == 'mentor' %}
+                    <a href="{{ url_for('mentor.add_blog') }}" class="btn btn-warning fw-semibold">Create Mentor Post</a>
+                    {% else %}
+                    <a href="{{ url_for('startup.add_blog') }}" class="btn btn-warning fw-semibold">Create Blog</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if is_profile_view and analytics %}
+        <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+            {% if profile_user['role'] == 'startup' %}
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('blogs', 0) }}</div><div class="small vu-muted">Published Blogs</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('views', 0) }}</div><div class="small vu-muted">Total Blog Views</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('likes', 0) }}</div><div class="small vu-muted">Total Likes</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('connections', 0) }}</div><div class="small vu-muted">Connected Partners</div></div></div>
             {% else %}
-            <a href="{{ url_for('startup.add_blog') }}" class="btn btn-warning fw-semibold">Create Blog</a>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('connections', 0) }}</div><div class="small vu-muted">Portfolio Startups</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('matches', 0) }}</div><div class="small vu-muted">Domain Matches</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ analytics.get('posts', 0) }}</div><div class="small vu-muted">Mentor Posts</div></div></div>
+            <div class="col"><div class="vu-stat-card"><div class="vu-stat-num">{{ pending_requests_count }}</div><div class="small vu-muted">Pending Requests</div></div></div>
             {% endif %}
         </div>
+        {% endif %}
 
         <div class="row g-4">
             <aside class="col-lg-3">
@@ -45,7 +73,7 @@
                             <a href="{{ url_for('network.requests_inbox') }}" class="Profile-Interests-tags text-info text-decoration-none">Requests ({{ pending_requests_count }})</a>
                         </div>
                     {% else %}
-                        <img class="Profile-pic mb-3" src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up">
+                        <img class="vu-logo-badge mb-3" src="{{ url_for('static', filename='img/Logo.png') }}" alt="Venture Up">
                         <h2 class="h4 fw-bold mb-2">Venture Up Feed</h2>
                         <p class="vu-muted small mb-3">Live updates from startups and public insights from mentors across VentureUp.</p>
                         <div class="d-flex flex-wrap justify-content-center gap-2">
@@ -59,20 +87,33 @@
 
             <main class="col-lg-6">
                 {% if not is_profile_view %}
-                <form method="get" action="{{ url_for('startup.feed') }}" class="mb-4 d-flex gap-2">
+                <form method="get" action="{{ url_for('startup.feed') }}" class="mb-3 d-flex gap-2">
+                    <input type="hidden" name="type" value="{{ feed_type|default('all') }}">
                     <input type="text" name="q" value="{{ search_query|default('') }}" class="form-control vu-input" placeholder="Search feed posts...">
                     <button type="submit" class="btn btn-outline-info">Search</button>
                 </form>
+                <div class="d-flex gap-2 flex-wrap mb-4">
+                    <a href="{{ url_for('startup.feed', q=search_query, type='all') }}" class="vu-pill {{ 'active' if feed_type|default('all') == 'all' else '' }}">All Updates</a>
+                    <a href="{{ url_for('startup.feed', q=search_query, type='startups') }}" class="vu-pill {{ 'active' if feed_type == 'startups' else '' }}">Startup Blogs</a>
+                    <a href="{{ url_for('startup.feed', q=search_query, type='mentors') }}" class="vu-pill {{ 'active' if feed_type == 'mentors' else '' }}">Mentor Posts</a>
+                </div>
                 {% endif %}
 
                 <div class="d-flex flex-column gap-3">
                     {% if feed_blogs %}
                         {% for b in feed_blogs %}
                         <article class="vu-card vu-card-hover p-4">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <img src="{{ b['company_logo'] }}" alt="{{ b['company_name'] }}" class="Blog-cl">
-                                <a href="{{ url_for('startup.startup_info', startupid=b['company']) }}" class="text-white fw-semibold text-decoration-none">{{ b['company_name'] }}</a>
-                                <span class="vu-muted small">&middot; {{ b['date'] }}</span>
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ b['company_logo'] }}" alt="{{ b['company_name'] }}" class="Blog-cl">
+                                    <a href="{{ url_for('startup.startup_info', startupid=b['company']) }}" class="text-white fw-semibold text-decoration-none">{{ b['company_name'] }}</a>
+                                    <span class="vu-muted small">&middot; {{ b['date'] }}</span>
+                                </div>
+                                {% if is_profile_view and my_startup and b['company'] == my_startup['_id'] %}
+                                <form action="{{ url_for('startup.delete_blog', blogid=b['_id']) }}" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                                {% endif %}
                             </div>
                             <h3 class="h4 fw-bold mb-2">
                                 <a href="{{ url_for('startup.blog', blogid=b['_id']) }}" class="text-white text-decoration-none">{{ b['title'] }}</a>
@@ -86,9 +127,24 @@
                     {% if mentor_posts %}
                         {% for p in mentor_posts %}
                         <article class="vu-card p-4">
-                            <div class="d-flex align-items-center gap-2 mb-3">
-                                <img src="{{ url_for('static', filename='img/profile.jpg') }}" alt="{{ p['creator'] }}" class="Blog-cl">
-                                <span class="fw-semibold">Mentor: {{ p['creator'] }}</span>
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="{{ url_for('static', filename='img/profile.jpg') }}" alt="{{ p['creator'] }}" class="Blog-cl">
+                                    <span class="fw-semibold">Mentor: {{ p['creator'] }}</span>
+                                    {% if p.get('private') %}
+                                    <span class="badge bg-secondary">Private</span>
+                                    {% endif %}
+                                </div>
+                                {% if is_profile_view and profile_user and p['creator'] == profile_user['_id'] %}
+                                <div class="d-flex gap-2">
+                                    <form action="{{ url_for('mentor.toggle_post', post_id=p['_id']) }}" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-outline-info">{{ 'Make Public' if p.get('private') else 'Make Private' }}</button>
+                                    </form>
+                                    <form action="{{ url_for('mentor.delete_post', post_id=p['_id']) }}" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                                {% endif %}
                             </div>
                             <h3 class="h4 fw-bold mb-2">{{ p['title'] }}</h3>
                             <p class="vu-muted mb-0">{{ p['content'] }}</p>
@@ -105,7 +161,35 @@
                 </div>
             </main>
 
-            <aside class="col-lg-3">
+            <aside class="col-lg-3 d-flex flex-column gap-4">
+                {% if is_profile_view and recommended_matches %}
+                <div class="vu-card p-4">
+                    <h4 class="h5 fw-bold mb-3">Recommended Matches</h4>
+                    <div class="d-flex flex-column gap-3">
+                    {% for match in recommended_matches %}
+                        <div class="p-2 rounded" style="background: var(--vu-elevated);">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <img src="{{ match.get('logo') or match.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ match['name'] }}" class="Profile-Work-Logo">
+                                <div class="min-w-0">
+                                    <div class="fw-semibold small text-truncate">{{ match['name'] }}</div>
+                                    <div class="vu-muted" style="font-size:0.75rem;">{{ (match.get('role') or 'Startup')|title }} &middot; {{ match.get('domain') }}</div>
+                                </div>
+                            </div>
+                            <form action="{{ url_for('network.send_request') }}" method="post" class="d-grid">
+                                {% if profile_user['role'] == 'startup' %}
+                                <input type="hidden" name="target_user" value="{{ match['_id'] }}">
+                                {% else %}
+                                <input type="hidden" name="startup_id" value="{{ match['_id'] }}">
+                                {% endif %}
+                                <input type="hidden" name="next" value="{{ url_for('profile') }}">
+                                <button type="submit" class="btn btn-sm btn-outline-info">Connect</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
                 <div class="vu-card p-4">
                     <h4 class="h5 fw-bold mb-3">{{ 'Connected Startups' if is_profile_view and profile_user and profile_user['role'] != 'startup' else 'Startups on Venture Up' }}</h4>
                     {% if sidebar_startups %}
@@ -132,9 +216,7 @@
 
     <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
 
-    <footer class="contact mt-auto">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    {% include '_footer.html' %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"

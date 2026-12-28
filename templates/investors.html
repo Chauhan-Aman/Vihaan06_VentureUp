@@ -12,11 +12,52 @@
 
 <body class="vu-body d-flex flex-column min-vh-100">
     {% include '_navbar.html' %}
+    {% include '_subnav.html' %}
 
-    <section class="container py-5 flex-grow-1">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <h1 class="h2 fw-bold mb-0">Investors Directory</h1>
-            <a href="{{ url_for('mentor.mentor_home') }}" class="btn btn-outline-light">Browse Mentors</a>
+    <section class="vu-section-network container py-5 flex-grow-1">
+        <div class="vu-page-hero">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <span class="badge vu-badge-gold mb-2">Capital Partners</span>
+                    <h1 class="h2 fw-bold mb-1">Investors Directory</h1>
+                    <p class="vu-muted mb-0">{{ investors|length }} registered investors across sectors</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('mentor.mentor_home') }}" class="btn btn-outline-light">Browse Mentors</a>
+                    <a href="{{ url_for('startup.startup_home') }}" class="btn btn-outline-info">Explore Startups</a>
+                </div>
+            </div>
+        </div>
+
+        {% set domains = [
+            'B2B Software and Services',
+            'Artificial Intelligence',
+            'Financial Technology',
+            'Healthcare',
+            'Education',
+            'Consumer',
+            'SaaS'
+        ] %}
+        <div class="vu-card p-3 mb-4">
+            <form method="get" action="{{ url_for('network.investors_directory') }}" class="row g-2 align-items-center">
+                <div class="col-sm-5">
+                    <input type="text" name="q" value="{{ search_query|default('') }}" class="form-control vu-input" placeholder="Search investors by name or domain...">
+                </div>
+                <div class="col-sm-4">
+                    <select name="domain" class="form-select vu-input">
+                        <option value="all" {{ 'selected' if not selected_domain or selected_domain == 'all' else '' }}>All Domains</option>
+                        {% for d in domains %}
+                        <option value="{{ d|lower }}" {{ 'selected' if selected_domain == d|lower else '' }}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-2 d-grid">
+                    <button type="submit" class="btn btn-warning fw-semibold">Filter</button>
+                </div>
+                <div class="col-sm-1 d-grid">
+                    <a href="{{ url_for('network.investors_directory') }}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
         </div>
 
         {% if investors %}
@@ -24,24 +65,33 @@
             {% for inv in investors %}
                 <div class="col-md-6">
                     <div class="vu-card vu-card-hover p-4 h-100 d-flex flex-column">
-                        <div class="d-flex align-items-center gap-3 mb-3">
-                            <img src="{{ inv.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ inv['name'] }}" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--vu-gold);">
-                            <div>
-                                <h4 class="h5 fw-bold mb-1">{{ inv['name'] }}</h4>
-                                {% if inv.get('domain') %}
-                                <span class="tag">{{ inv['domain'] }}</span>
-                                {% endif %}
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="{{ inv.get('pfp') or url_for('static', filename='img/profile.jpg') }}" alt="{{ inv['name'] }}" style="width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--vu-gold);">
+                                <div>
+                                    <h4 class="h5 fw-bold mb-1">{{ inv['name'] }}</h4>
+                                    {% if inv.get('domain') %}
+                                    <span class="tag">{{ inv['domain'] }}</span>
+                                    {% endif %}
+                                </div>
                             </div>
+                            {% if connected_partners and inv['_id'] in connected_partners %}
+                            <span class="badge bg-success">Connected</span>
+                            {% endif %}
                         </div>
-                        <div class="mb-3 d-flex gap-3">
+                        <div class="mb-3 d-flex gap-2 flex-wrap">
                             {% if inv.get('twitter') %}
-                            <a href="{{ inv['twitter'] }}" target="_blank" class="link-info text-decoration-none small">Twitter</a>
+                            <a href="{{ inv['twitter'] }}" target="_blank" class="vu-icon-pill">
+                                <img src="{{ url_for('static', filename='img/twitter.png') }}" alt="" class="vu-icon-twitter"> Twitter
+                            </a>
                             {% endif %}
                             {% if inv.get('linkedin') %}
-                            <a href="{{ inv['linkedin'] }}" target="_blank" class="link-info text-decoration-none small">LinkedIn</a>
+                            <a href="{{ inv['linkedin'] }}" target="_blank" class="vu-icon-pill">
+                                <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="" class="invert"> LinkedIn
+                            </a>
                             {% endif %}
                         </div>
-                        {% if current_user and current_user['role'] == 'startup' and current_user_registered %}
+                        {% if current_user and current_user['role'] == 'startup' and current_user_registered and (not connected_partners or inv['_id'] not in connected_partners) %}
                         <form action="{{ url_for('network.send_request') }}" method="post" class="mt-auto">
                             <input type="hidden" name="target_user" value="{{ inv['_id'] }}">
                             <input type="hidden" name="next" value="{{ url_for('network.investors_directory') }}">
@@ -56,13 +106,17 @@
             {% endfor %}
             </div>
         {% else %}
-            <p class="vu-muted">No registered investors yet.</p>
+            <div class="vu-card p-4 text-center">
+                <h5 class="mb-2">No registered investors match right now</h5>
+                <p class="vu-muted small mb-3">Reset your search filters or invite investors to register on VentureUp.</p>
+                <a href="{{ url_for('network.investors_directory') }}" class="btn btn-sm btn-outline-info">Reset Filters</a>
+            </div>
         {% endif %}
     </section>
 
-    <footer class="contact mt-auto">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
+
+    {% include '_footer.html' %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"

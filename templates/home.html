@@ -17,7 +17,51 @@
     <!-- Home -->
     <section id="home" class="text-white">
         <div class="container py-5 text-center">
-            <h1 class="vu-hero-title mb-5">The Future of Startups</h1>
+            <span class="badge vu-badge-gold px-3 py-2 mb-3">Founder &bull; Mentor &bull; Investor Ecosystem</span>
+            <h1 class="vu-hero-title mb-3">The Future of Startups</h1>
+            <p class="lead vu-muted mx-auto mb-4" style="max-width: 680px;">
+                Connect ambitious founders with vetted mentors and active investors, publish progress updates, and grow together in one automated ecosystem.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap mb-5">
+                {% if current_user %}
+                    {% if not current_user_registered %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-warning fw-semibold px-4">Complete Profile Setup</a>
+                    {% else %}
+                    <a href="{{ url_for('profile') }}" class="btn btn-warning fw-semibold px-4">Open My Dashboard</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-warning fw-semibold px-4">Get Started</a>
+                {% endif %}
+                <a href="{{ url_for('startup.startup_home') }}" class="btn btn-outline-light px-4">Explore Startups</a>
+                <a href="{{ url_for('startup.feed') }}" class="btn btn-outline-info px-4">Browse Feeds</a>
+            </div>
+
+            <div class="row row-cols-2 row-cols-md-4 g-3 mb-5">
+                <div class="col">
+                    <div class="vu-stat-card">
+                        <div class="vu-stat-num">{{ stats['startups'] if stats else 0 }}</div>
+                        <div class="small vu-muted">Registered Startups</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="vu-stat-card">
+                        <div class="vu-stat-num">{{ stats['mentors'] if stats else 0 }}</div>
+                        <div class="small vu-muted">Active Mentors</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="vu-stat-card">
+                        <div class="vu-stat-num">{{ stats['investors'] if stats else 0 }}</div>
+                        <div class="small vu-muted">Active Investors</div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="vu-stat-card">
+                        <div class="vu-stat-num">{{ stats['updates'] if stats else 0 }}</div>
+                        <div class="small vu-muted">Published Updates</div>
+                    </div>
+                </div>
+            </div>
 
             <div class="vu-perks-grid">
                 <div class="vu-perks-col">
@@ -62,40 +106,8 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="container py-5" id="About">
-            <hr class="border-secondary mb-5">
-            <div class="row align-items-center g-4 mb-5">
-                <div class="col-lg-7 text-center text-lg-start">
-                    <h2 class="a-headings">Performance Analytics</h2>
-                    <p class="lead vu-muted">Tools for tracking and analyzing startup performance, including metrics such as revenue, user growth, and customer satisfaction.</p>
-                </div>
-                <div class="col-lg-5 text-center">
-                    <img src="{{ url_for('static', filename='img/About-1.jpg') }}" alt="Performance Analytics" class="About-img">
-                </div>
-            </div>
-
-            <hr class="border-secondary my-5">
-            <div class="row align-items-center g-4 mb-5">
-                <div class="col-lg-7 order-lg-2 text-center text-lg-start">
-                    <h2 class="a-headings">Resources and Knowledge Sharing</h2>
-                    <p class="lead vu-muted">A platform for sharing knowledge and resources related to entrepreneurship, innovation, and startup development.</p>
-                </div>
-                <div class="col-lg-5 order-lg-1 text-center">
-                    <img src="{{ url_for('static', filename='img/About2.jpg') }}" alt="Knowledge Sharing" class="About-img">
-                </div>
-            </div>
-
-            <hr class="border-secondary my-5">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-7 text-center text-lg-start">
-                    <h2 class="a-headings">Collaborations</h2>
-                    <p class="lead vu-muted">A suite of tools to facilitate collaboration between startups, mentors, and investors.</p>
-                </div>
-                <div class="col-lg-5 text-center">
-                    <img src="{{ url_for('static', filename='img/About-3.png') }}" alt="Collaborations" class="About-img">
-                </div>
+            <div class="mt-4">
+                <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-sm">Learn How VentureUp Works &rarr;</a>
             </div>
         </div>
 
@@ -109,6 +121,9 @@
                             <div class="stup-cont text-center">
                                 <img src="{{ s['logo'] }}" alt="{{ s['name'] }}" class="MStart-up-img">
                                 <h2 class="h4 fw-semibold">{{ s['name'] }}</h2>
+                                {% if s.get('domain') %}
+                                <span class="tag mb-2">{{ s['domain'] }}</span>
+                                {% endif %}
                                 <p class="vu-muted flex-grow-1">{{ s['short_description'] }}</p>
                                 <a class="btn btn-outline-info btn-sm mt-2" href="{{ url_for('startup.startup_info', startupid=s['_id']) }}">Learn More &raquo;</a>
                             </div>
@@ -133,7 +148,7 @@
                         </div>
                         <div class="col">
                             <div class="stup-cont text-center">
-                                <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="Investors" class="MStart-up-img">
+                                <img src="{{ url_for('static', filename='img/invest-in-startups.png') }}" alt="Investors" class="MStart-up-img MStart-up-img-light">
                                 <h2 class="h4 fw-semibold">Meet Investors</h2>
                                 <p class="vu-muted flex-grow-1">Pitch your startup directly to active angel investors and funds on VentureUp.</p>
                                 <a class="btn btn-outline-info btn-sm mt-2" href="{{ url_for('network.investors_directory') }}">Browse Investors &raquo;</a>
@@ -141,57 +156,69 @@
                         </div>
                     {% endif %}
                 </div>
-            </div>
-        </div>
 
-        <div class="container px-3">
-            <div class="search-innov">
-                <h1>Search New Innovations</h1>
-                <a href="{{ url_for('startup.startup_home') }}" class="text-decoration-none">
-                    <input type="text" class="Search-box-home" placeholder="Search Startups Here" readonly>
-                </a>
-            </div>
-        </div>
-
-        <div class="container py-4" id="Contact">
-            <div class="row g-4">
-                <div class="col-lg-7">
-                    <div class="Contact-Us-home">
-                        <h2 class="h1 mb-4">Contact Us</h2>
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <p class="vu-muted">As entrepreneurial observers, we see the future of startups as a dynamic terrain of opportunities and bold execution.</p>
-                                <hr class="border-secondary">
-                                <h6>Venture Up</h6>
-                                <p class="vu-muted mb-3">VentureUp@gmail.com</p>
-                                <div class="d-flex gap-2 align-items-center">
-                                    <img src="{{ url_for('static', filename='img/fb.webp') }}" alt="Facebook" class="img-w invert">
-                                    <img src="{{ url_for('static', filename='img/twitter.png') }}" alt="Twitter" class="img-w invert">
-                                    <img src="{{ url_for('static', filename='img/ln.webp') }}" alt="LinkedIn" class="img-w invert">
-                                    <img src="{{ url_for('static', filename='img/insta.png') }}" alt="Instagram" class="img-w">
+                {% if recent_updates %}
+                <div class="mt-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h4 fw-bold mb-0">Latest Startup Updates</h3>
+                        <a href="{{ url_for('startup.feed') }}" class="link-info text-decoration-none small">View Full Feed &rarr;</a>
+                    </div>
+                    <div class="row row-cols-1 row-cols-md-3 g-3">
+                        {% for b in recent_updates %}
+                        <div class="col">
+                            <div class="vu-card vu-card-hover p-3 h-100 d-flex flex-column">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <img src="{{ b['company_logo'] }}" alt="{{ b['company_name'] }}" class="Blog-cl">
+                                    <span class="small fw-semibold">{{ b['company_name'] }}</span>
+                                    <span class="vu-muted small ms-auto">{{ b['date'] }}</span>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <p>Raj Soin Hall, Delhi Technological University, Block C pocket 9, Rohini-110042</p>
-                                <p class="vu-muted">Phone: 1-800-XXX-XXXX</p>
-                                <hr class="border-secondary">
+                                <h5 class="h6 fw-bold mb-1">
+                                    <a href="{{ url_for('startup.blog', blogid=b['_id']) }}" class="text-white text-decoration-none">{{ b['title'] }}</a>
+                                </h5>
+                                <p class="vu-muted small mb-0">{{ b['content'][:100] }}{% if b['content']|length > 100 %}...{% endif %}</p>
                             </div>
                         </div>
+                        {% endfor %}
                     </div>
                 </div>
-                <div class="col-lg-5">
-                    <div class="Join-Mailing-list d-flex flex-column justify-content-center">
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="container py-4">
+            <div class="search-innov">
+                <span class="badge vu-badge-gold px-3 py-2 mb-3">Venture Discovery</span>
+                <h1>Search New Innovations</h1>
+                <p class="vu-muted mb-4 mx-auto" style="max-width: 540px;">Jump directly into registered startups by name, sector, or location.</p>
+                <form action="{{ url_for('startup.startup_home') }}" method="get" class="d-flex justify-content-center gap-2 flex-wrap px-2">
+                    <input type="text" name="q" class="Search-box-home" placeholder="Search startups by name, domain, or city...">
+                    <button type="submit" class="btn btn-warning fw-semibold px-4">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="container py-4">
+            <div class="Join-Mailing-list">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-6">
+                        <span class="badge vu-badge-gold mb-2">Stay Connected</span>
+                        <h2 class="h3 fw-bold mb-2">Join our Mailing List</h2>
+                        <p class="vu-muted mb-3">Receive startup highlights, mentor playbooks, and ecosystem updates—or reach our team directly.</p>
+                        <a href="{{ url_for('contact') }}" class="btn btn-outline-light btn-sm">Contact Our Team &rarr;</a>
+                    </div>
+                    <div class="col-lg-6">
                         <form action="{{ url_for('subscribe') }}" method="post">
-                            <h2 class="h2 mb-3">Join our Mailing list</h2>
-                            <label for="email-contact" class="form-label vu-muted">Email*</label>
-                            <input type="email" name="email" id="email-contact" class="form-control vu-input mb-3" placeholder="Enter your Email" required>
-                            <button type="submit" class="btn btn-warning fw-semibold w-100">Sign Up</button>
+                            <label for="email-contact" class="form-label vu-muted small">Email Address*</label>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <input type="email" name="email" id="email-contact" class="form-control vu-input flex-grow-1" placeholder="Enter your Email" required>
+                                <button type="submit" class="btn btn-warning fw-semibold px-4">Sign Up</button>
+                            </div>
                             {% if subscribed_status == 'ok' %}
-                            <p class="mt-3 mb-0 text-success fw-semibold">Subscribed successfully!</p>
+                            <p class="mt-2 mb-0 text-success small fw-semibold">Subscribed successfully!</p>
                             {% elif subscribed_status == 'exists' %}
-                            <p class="mt-3 mb-0 text-info fw-semibold">You are already subscribed.</p>
+                            <p class="mt-2 mb-0 text-info small fw-semibold">You are already subscribed.</p>
                             {% elif subscribed_status == 'invalid' %}
-                            <p class="mt-3 mb-0 text-danger fw-semibold">Please enter a valid email address.</p>
+                            <p class="mt-2 mb-0 text-danger small fw-semibold">Please enter a valid email address.</p>
                             {% endif %}
                         </form>
                     </div>
@@ -202,9 +229,7 @@
 
     <a href="#" class="Back-To-Top" aria-label="Back to top">&#8679;</a>
 
-    <footer class="contact">
-        <h6>&#169; Venture Up. All Rights Reserved</h6>
-    </footer>
+    {% include '_footer.html' %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
